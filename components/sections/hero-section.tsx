@@ -136,16 +136,16 @@ export function HeroSection({
           </motion.div>
 
           {/* EDITORIAL ROLE LAYER:
-              - On small screens (< md): sits cleanly right above "Hi, I'm Chiedozie..." at z-[8] so ONLY the trailing right letters of single-line "Software Engineer" tuck behind your portrait (z-10)
+              - On small screens (< md): sits cleanly in the upper-middle zone (15svh) with generous breathing room above "Hi, I'm Chiedozie..." at z-[8] so ONLY the trailing right letters of single-line "Software Engineer" tuck behind your portrait (z-10)
               - On desktop (md+): original clean design at z-20 on the left */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-end pr-3 pb-[242px] pl-[5px] sm:pb-[268px] md:z-20 md:justify-center md:px-8 md:pt-4 md:pb-20">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-start pr-3 pt-[16svh] pl-[5px] sm:pt-[18svh] md:z-20 md:justify-center md:px-8 md:pt-4 md:pb-20">
             <motion.div
               style={{ y: sideY, opacity: sideOpacity }}
-              className="flex flex-col items-start gap-2 md:max-w-xs md:gap-4 lg:max-w-sm"
+              className="flex flex-col items-start gap-3 md:max-w-xs md:gap-4 lg:max-w-sm"
             >
               <h2
                 style={{ color: activeTheme.heading }}
-                className="text-[clamp(2rem,8.2vw,3rem)] leading-[0.98] font-extrabold tracking-[-0.035em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
+                className="text-[clamp(2rem,8.2vw,3rem)] leading-[1.04] font-extrabold tracking-[-0.035em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
               >
                 <span className="block overflow-hidden whitespace-nowrap">
                   <motion.span
@@ -237,10 +237,10 @@ export function HeroSection({
           {/* Foreground Content (z-20): Bio + See my works & CV 10px above animated Chiedozie */}
           <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end pr-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[5px] md:justify-between md:px-8 md:pb-5">
             <div className="flex flex-1 flex-col justify-end md:flex-row md:items-center md:justify-end md:pb-20">
-              {/* RIGHT (Desktop) / BOTTOM-LEFT 10px ABOVE CHIEDOZIE (All Phones): Bio + See my works & CV */}
+              {/* RIGHT (Desktop) / LOWER-LEFT WITH GENEROUS BREATHING ROOM (All Phones): Bio + See my works & CV */}
               <motion.div
                 style={{ y: sideY, opacity: sideOpacity }}
-                className="mb-[10px] flex max-w-[92vw] flex-col items-start gap-3 sm:max-w-[78vw] sm:gap-4 md:mt-16 md:mb-0 md:max-w-[355px] md:translate-x-4 md:gap-6 lg:mt-20 lg:max-w-[400px] lg:translate-x-8"
+                className="mb-6 flex max-w-[92vw] flex-col items-start gap-6 sm:mb-7 sm:max-w-[78vw] sm:gap-7 md:mt-16 md:mb-0 md:max-w-[355px] md:translate-x-4 md:gap-6 lg:mt-20 lg:max-w-[400px] lg:translate-x-8"
               >
                 <motion.p
                   initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
@@ -251,7 +251,7 @@ export function HeroSection({
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   style={{ color: activeTheme.body }}
-                  className="max-w-[64vw] text-[clamp(13.5px,3.8vw,16.5px)] leading-snug sm:max-w-[60vw] sm:leading-relaxed md:max-w-none md:text-[17px] lg:text-[1.15rem] lg:leading-[1.6]"
+                  className="max-w-[64vw] text-[clamp(13.5px,3.8vw,16.5px)] leading-relaxed sm:max-w-[60vw] md:max-w-none md:text-[17px] lg:text-[1.15rem] lg:leading-[1.6]"
                 >
                   {heroIntro}
                 </motion.p>
