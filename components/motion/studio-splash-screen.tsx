@@ -43,14 +43,9 @@ export function StudioSplashScreen() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const phaseRef = useRef<"assemble" | "reveal" | "disperse">("assemble");
 
-  // Lock vertical scroll cleanly while splash is active
+  // Ensure body scroll is always unlocked if splash unmounts or is skipped
   useEffect(() => {
-    if (!visible) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
+    document.body.style.overflow = "";
   }, [visible]);
 
   // Choreograph beats: 0ms assemble -> 1150ms block-wipe reveal -> 2450ms particle disperse -> 2950ms lift curtain
@@ -247,7 +242,7 @@ export function StudioSplashScreen() {
             borderBottomRightRadius: 48,
             transition: { duration: 0.78, ease: [0.76, 0, 0.24, 1] },
           }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-[#0E0C0B] select-none"
+          className="fixed inset-0 z-[200] flex touch-none flex-col items-center justify-center overflow-hidden overscroll-none bg-[#0E0C0B] select-none"
         >
           {/* Portrait Layer Behind Animated Frosted Blur-Glass */}
           <motion.div

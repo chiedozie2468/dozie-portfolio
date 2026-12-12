@@ -130,7 +130,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans scroll-smooth scroll-pt-20;
+    @apply font-sans scroll-pt-20;
     background-color: var(--studio-bg);
     color: var(--studio-heading);
     transition: background-color 450ms ease, color 450ms ease;
@@ -140,6 +140,8 @@
     color: var(--studio-heading);
     transition: background-color 450ms ease, color 450ms ease;
     overflow-x: clip;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
   ::selection {
     background-color: var(--studio-accent);

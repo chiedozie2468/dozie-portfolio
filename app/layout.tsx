@@ -330,7 +330,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${comicNeue.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${comicNeue.variable} min-h-full antialiased`}
     >
       <head>
         <script

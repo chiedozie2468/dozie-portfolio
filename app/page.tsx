@@ -34,7 +34,7 @@ export default function Home() {
       />
 
       {/* 2. Layered Studio Sheets rising cleanly up to cover the Hero */}
-      <div className="relative z-20 mt-0 flex flex-col md:-mt-[16svh]">
+      <div className="relative z-20 -mt-[8svh] flex flex-col md:-mt-[16svh]">
         <StudioFoldSheet zIndex={20} variant="butter">
           <SelectedWorkSection projects={projects} />
         </StudioFoldSheet>

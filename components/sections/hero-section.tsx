@@ -102,10 +102,10 @@ export function HeroSection({
       ref={runwayRef}
       id="hero"
       data-section-id="hero"
-      className="relative z-10 h-[100svh] w-full md:h-[116svh]"
+      className="relative z-10 h-[108svh] w-full touch-pan-y md:h-[116svh]"
     >
-      {/* Full-Screen Hero: direct smooth flow into Work on mobile; sticky frosted blur-glass on desktop */}
-      <div className="relative h-[100svh] w-full overflow-hidden md:sticky md:top-0">
+      {/* Sticky Full-Screen Hero on all screens so scrolling down smoothly sweeps Work up over the Hero */}
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <section
           style={{
             backgroundColor: activeTheme.bg,
