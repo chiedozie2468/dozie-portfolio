@@ -25,7 +25,7 @@ const rawSiteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "https://dozie-portfolio.vercel.app");
+    : "https://dozie-portfolio-one.vercel.app");
 const siteUrl = rawSiteUrl.replace(/\/+$/, "");
 
 const seoTitle =
@@ -91,7 +91,7 @@ const structuredData = {
       ],
       sameAs: [
         "https://github.com/chiedozie2468",
-        "https://linkedin.com/in/chiedozie-onyekwelu",
+        "https://www.linkedin.com/in/chiedozie-onyekwelu-618991303/",
         "https://instagram.com/chiedozie",
         "https://wa.me/2349153251972",
       ],
@@ -189,6 +189,17 @@ const structuredData = {
             creator: { "@id": `${siteUrl}/#person` },
           },
         },
+        {
+          "@type": "ListItem",
+          position: 7,
+          item: {
+            "@type": "WebApplication",
+            name: "BloomieSleekStyle",
+            url: "https://www.bloomiejsleekstyle.com/",
+            applicationCategory: "ShoppingApplication",
+            creator: { "@id": `${siteUrl}/#person` },
+          },
+        },
       ],
     },
   ],
@@ -244,11 +255,8 @@ export const metadata: Metadata = {
     "NogaData JSAP",
     "The Bridge Hospitality",
     "Workason",
+    "BloomieSleekStyle",
   ],
-  icons: {
-    icon: [{ url: "/favicon.ico", sizes: "any" }],
-    apple: [{ url: "/me/nav-avatar.png", type: "image/png" }],
-  },
   alternates: {
     canonical: "/",
   },

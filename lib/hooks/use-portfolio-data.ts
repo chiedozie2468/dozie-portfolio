@@ -28,6 +28,7 @@ const CANONICAL_ORDER = [
   "nogadata",
   "bridge",
   "workason",
+  "bloomie",
 ] as const;
 
 function getCanonicalRank(project: PortfolioProject): number {

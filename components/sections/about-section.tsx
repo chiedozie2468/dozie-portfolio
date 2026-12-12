@@ -34,19 +34,18 @@ export function AboutSection() {
       title: "About Me",
       lead:
         siteSettings.aboutProfileLead ||
-        "I’m Chiedozie Onyekwelu — a full-stack software engineer focused on building fast, clean, and reliable web and mobile products.",
+        "Full-Stack & Frontend Engineer building, scaling, and deploying user-centric web and mobile apps with React, Next.js, TypeScript, Node.js, GraphQL, Docker & AWS.",
       details: [
         siteSettings.aboutProfileSub ||
-          "I take products from database schema and auth all the way to polished interfaces people enjoy using.",
-        `Based in ${DEVELOPER_PROFILE.location}.`,
+          "Adept at microservices, REST/GraphQL APIs, automated testing (Jest, Cypress), CI/CD pipelines, and delivering reliable end-to-end digital products.",
+        `Based in ${DEVELOPER_PROFILE.location} · English (Fluent).`,
       ],
     },
     {
       id: "education",
       title: "Education",
       lead:
-        siteSettings.aboutEducationLead ||
-        "Studying B.Sc. Computer Science at Miva Open University.",
+        "B.Sc. in Computer Science — Miva Open University, Nigeria (May 2025 – December 2028).",
       details: [
         siteSettings.aboutEducationSecondary ||
           "Secondary School: Community High School, Enugu State.",
@@ -58,8 +57,7 @@ export function AboutSection() {
       id: "experience",
       title: "Experience",
       lead:
-        siteSettings.aboutExperienceLead ||
-        "2022 — Present · Building production-ready web apps, booking platforms, CRM workflows, and enterprise portals.",
+        "Full-stack web development, JSAP portal engineering (10,000+ candidates), cloud CI/CD deployments, and client-facing delivery.",
       details: DEVELOPER_PROFILE.experience.map(
         (exp) =>
           `${exp.period} — ${exp.role} (${exp.organization}): ${exp.description}`
@@ -69,13 +67,10 @@ export function AboutSection() {
       id: "highlights",
       title: "Highlights",
       lead:
-        siteSettings.aboutAchievementsLead &&
-        !/\b\d+\+?\s*live\b/i.test(siteSettings.aboutAchievementsLead)
-          ? siteSettings.aboutAchievementsLead
-          : "Engineered and shipped live production platforms serving real users across event bookings, CRM workflows, and academic portals.",
+        "Cut client load times by up to 35%, maintained 99.9% production uptime on Docker & AWS, and served 10,000+ candidates on NogaData JSAP.",
       details: [
-        siteSettings.aboutAchievementsSub ||
-          "95+ performance scores, fast QR ticket verification, and dependable full-stack delivery.",
+        "Boosted Followpoint client engagement by 45%+, improved KollaTunez checkout completion by 30%, and saved admin staff ~15 hours weekly.",
+        "Elevated automated test coverage to 85%+ with Jest & Cypress and delivered 100% of milestones on or ahead of deadline.",
       ],
     },
   ];

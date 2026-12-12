@@ -427,6 +427,39 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
     featured: true,
     order: 6,
   },
+  {
+    slug: "bloomiesleekstyle",
+    title: "BloomieSleekStyle",
+    subtitle: "Bespoke womenswear digital catalog & mobile consultation storefront",
+    category: "Commerce & Booking",
+    year: "2026",
+    status: "Live Production",
+    summary:
+      "An elegant digital fashion catalog for a womenswear brand, showcasing bespoke collections and enabling direct customer consultation through a fast mobile-optimized layout.",
+    problem:
+      "Shoppers browsing bespoke collections on phones struggled with slow galleries and unclear consultation inquiry flows.",
+    architecture:
+      "Built a responsive, mobile-first Next.js and Tailwind CSS storefront with optimized lookbook galleries and one-tap direct styling consultations.",
+    outcome:
+      "Delivered a clean, fast mobile shopping and consultation experience that makes browsing collections effortless.",
+    metrics: [
+      "Clean digital catalog showcasing bespoke womenswear collections",
+      "Fast mobile-first layout built for smooth phone browsing",
+      "One-tap direct customer consultation inquiries from any collection",
+    ],
+    stack: [
+      "Next.js",
+      "React.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "HTML5/CSS3",
+      "Vercel",
+    ],
+    liveUrl: "https://www.bloomiejsleekstyle.com/",
+    themeColor: "rose",
+    featured: true,
+    order: 7,
+  },
 ];
 
 export function normalizePortfolioProject(
@@ -472,6 +505,8 @@ export function normalizePortfolioProject(
       resolvedLiveUrl = "https://workason.vercel.app/";
     else if (key.includes("bridge"))
       resolvedLiveUrl = "https://bridge-zeta-dun.vercel.app/";
+    else if (key.includes("bloomie"))
+      resolvedLiveUrl = "https://www.bloomiejsleekstyle.com/";
   }
 
   // Upgrade legacy overly-technical metric strings from Convex into clear plain-English impact lines
@@ -500,48 +535,86 @@ export function normalizePortfolioProject(
 
 export const INITIAL_CAPABILITIES: CapabilityGroup[] = [
   {
-    slug: "frontend-product-engineering",
-    title: "Frontend & Interactive Systems",
+    slug: "frontend-engineering",
+    title: "Frontend Engineering",
     indexLabel: "01",
     summary:
-      "Accessible, typography-driven web applications engineered with Next.js App Router, React 19, and restrained, purposeful motion.",
+      "User-centric, high-speed web and mobile interfaces engineered with React, Next.js, React Native, TypeScript, and Web Vitals optimization.",
     deliverables: [
-      "Server-first Next.js 16 App Router architectures with streaming & SSR",
-      "Design systems in Tailwind CSS v4 with strict token discipline",
-      "Scroll-aware interfaces & micro-interactions (Anime.js, Framer Motion)",
-      "WCAG AA contrast compliance & prefers-reduced-motion accessibility",
+      "Responsive React.js, Next.js & React Native applications with TypeScript",
+      "State and server-cache management with Redux Toolkit & React Query",
+      "Design systems in Tailwind CSS & semantic HTML5/CSS3",
+      "Core Web Vitals optimization & accessibility (a11y) compliance",
     ],
-    technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "Anime.js", "shadcn/ui"],
+    technologies: [
+      "JavaScript (ES6+)",
+      "TypeScript",
+      "React.js",
+      "Next.js",
+      "React Native",
+      "Redux Toolkit",
+      "React Query",
+      "Tailwind CSS",
+      "HTML5/CSS3",
+      "Web Vitals Optimization",
+      "Accessibility (a11y)",
+    ],
     order: 1,
   },
   {
-    slug: "realtime-backends-convex",
-    title: "Real-Time Backends & Data Architecture",
+    slug: "backend-cloud-infrastructure",
+    title: "Backend & Cloud Infrastructure",
     indexLabel: "02",
     summary:
-      "End-to-end type-safe backends using Convex and relational/document stores with strict schema validation and transactional integrity.",
+      "Scalable microservices, GraphQL/REST APIs, real-time backends, containerized cloud deployments, and secure payment workflows.",
     deliverables: [
-      "Convex reactive queries, transactional mutations & HTTP actions",
-      "Authentication & RBAC workflows (Convex Auth, BetterAuth, Firebase Admin)",
-      "Automated PDF/XLSX document pipelines & transactional email (Resend, SMTP)",
-      "Schema migrations, indexing strategies & deterministic backend testing",
+      "Node.js, Express, RESTful APIs & GraphQL backend services",
+      "PostgreSQL, MongoDB, Firebase, Convex & Redis data architecture",
+      "Docker containerization & AWS cloud deployments (S3, EC2, CloudFront)",
+      "OAuth/JWT authentication & Paystack / Stripe payment gateways",
     ],
-    technologies: ["Convex", "Node.js", "BetterAuth", "Firebase Admin", "Zod", "REST / HTTP Actions"],
+    technologies: [
+      "Node.js",
+      "Express",
+      "RESTful APIs",
+      "GraphQL",
+      "PostgreSQL",
+      "MongoDB",
+      "Firebase",
+      "Convex",
+      "Docker",
+      "AWS (S3, EC2, CloudFront)",
+      "Redis",
+      "Authentication (OAuth, JWT)",
+      "Payment Gateways (Paystack, Stripe)",
+    ],
     order: 2,
   },
   {
-    slug: "production-delivery-quality",
-    title: "Production Delivery, Reliability & SEO",
+    slug: "devops-testing-tooling",
+    title: "DevOps, Testing & Tooling",
     indexLabel: "03",
     summary:
-      "Calm, maintainable codebases built for fast onboarding, predictable deployments, and measurable business outcomes.",
+      "Automated CI/CD pipelines, comprehensive unit and end-to-end test suites, and high-reliability edge deployments.",
     deliverables: [
-      "Zero-downtime CI/CD pipelines across Vercel & Convex deployments",
-      "Technical SEO, Open Graph metadata, JSON-LD structured data & sitemaps",
-      "Input sanitization, rate-limiting & environment security auditing",
-      "Comprehensive project documentation & backup/recovery workflows",
+      "Automated CI/CD deployment workflows with Git & GitHub Actions",
+      "85%+ test coverage via Jest, React Testing Library & Cypress",
+      "Modern build & bundler tuning with Vite & Webpack",
+      "Zero-downtime edge hosting and API testing on Vercel, Cloudflare & Postman",
     ],
-    technologies: ["Vercel", "Git / GitHub", "Vitest", "ESLint 9", "npm", "Core Web Vitals"],
+    technologies: [
+      "Git",
+      "GitHub Actions",
+      "CI/CD Pipelines",
+      "Jest",
+      "React Testing Library",
+      "Cypress",
+      "Vite",
+      "Webpack",
+      "Vercel",
+      "Cloudflare",
+      "Postman",
+    ],
     order: 3,
   },
 ];
@@ -584,18 +657,25 @@ export const DEVELOPER_PROFILE = {
   ],
   experience: [
     {
-      period: "2024 — Present",
-      role: "Independent Full-Stack Engineer",
-      organization: "Product & Client Systems",
+      period: "Feb 2026 — Present",
+      role: "Freelance Web Developer",
+      organization: "Independent Projects · Lagos, Nigeria",
       description:
-        "Architected and delivered end-to-end production platforms including KollaTunez Tours, Followpoint CRM, NogaData JSAP Portal, and TechFasta using Next.js, TypeScript, and Convex.",
+        "Architected and shipped scalable full-stack apps with Next.js, TypeScript & Node.js (cutting load times up to 35%), Docker + GitHub Actions + AWS deployments (99.9% uptime), GraphQL/REST services (-25% latency), and Jest/Cypress suites (85%+ coverage).",
     },
     {
-      period: "2022 — 2024",
-      role: "Frontend & Full-Stack Developer",
-      organization: "Web Applications & Internal Tools",
+      period: "Aug 2026 — Nov 2026",
+      role: "Web Developer Intern",
+      organization: "Mr Olayinka Ajike · Lagos, Nigeria",
       description:
-        "Built responsive React and Next.js interfaces, integrated authentication and payment APIs, and standardized component libraries for fast product iteration.",
+        "Engineered core JSAP Access Portal features for 10,000+ candidates, built secure Paystack payment & PIN pipelines with zero security errors, designed dashboards saving staff ~15 hrs/week, and boosted page responsiveness by 40%.",
+    },
+    {
+      period: "Feb 2022 — Jun 2026",
+      role: "Sales Representative",
+      organization: "PENG J&P / Longrich Stockist · Lagos, Nigeria",
+      description:
+        "Managed 20+ client communications daily with timely follow-ups and tailored product recommendations, contributing directly to a 10% increase in total revenue.",
     },
   ],
   principles: [

@@ -142,7 +142,7 @@ export default async function OpenGraphImage() {
               )}
             </div>
             <span style={{ fontSize: 17, color: "#8E8780" }}>
-              dozie-portfolio.vercel.app · github.com/chiedozie2468
+              dozie-portfolio-one.vercel.app · github.com/chiedozie2468
             </span>
           </div>
         </div>

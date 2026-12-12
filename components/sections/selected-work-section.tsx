@@ -36,6 +36,7 @@ const WORK_ROW_TONES = [
   "#D4BA8E", // 4 — NogaData JSAP
   "#C9A776", // 5 — The Bridge
   "#BE9560", // 6 — Workason
+  "#B2834B", // 7 — BloomieSleekStyle
 ] as const;
 
 const PEEK_TAB_HEIGHT = 40;

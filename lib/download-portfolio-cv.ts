@@ -106,13 +106,15 @@ export async function downloadPortfolioCv({
     "Chiedozie-Onyekwelu-CV.pdf";
 
   const customCvUrl = siteSettings.cvUrl?.trim();
-  const hasUploadedPdf =
-    customCvUrl && customCvUrl !== "/chiedozie-onyekwelu-cv.pdf";
+  const targetCvUrl =
+    customCvUrl && customCvUrl !== "/chiedozie-onyekwelu-cv.pdf"
+      ? customCvUrl
+      : "/chiedozie-onyekwelu-cv.pdf";
 
-  // 1. Always prioritize the PDF CV uploaded from the Admin Dashboard
-  if (hasUploadedPdf) {
+  // 1. Always download the official resume PDF (custom uploaded PDF from /edit, or bundled official resume)
+  if (targetCvUrl) {
     try {
-      const response = await fetch(customCvUrl);
+      const response = await fetch(targetCvUrl);
       if (response.ok) {
         const blob = await response.blob();
         const pdfBlob = new Blob([blob], {
@@ -133,7 +135,7 @@ export async function downloadPortfolioCv({
     } catch {
       // Fallback to direct anchor if CORS blocks fetch
       const link = document.createElement("a");
-      link.href = customCvUrl;
+      link.href = targetCvUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.download = fileName;

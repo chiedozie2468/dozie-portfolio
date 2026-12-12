@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 const HERO_PORTRAITS = [
@@ -148,26 +148,15 @@ function easeInOutCubic(t: number): number {
  *   re-assemble into the next portrait in the 4-photo cycle.
  */
 export function HeroParticlePortrait() {
-  const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [photoOpacity, setPhotoOpacity] = useState(prefersReducedMotion ? 1 : 0);
+  const [photoOpacity, setPhotoOpacity] = useState(0);
 
-  // Reduced-motion fallback: gentle crossfade cycle without particles
+  // Full 60fps particle assembly + desktop-only 2-portrait morph loop
+  // (Small screens < 768px stay strictly on /me/hero-portrait.png)
   useEffect(() => {
-    if (!prefersReducedMotion) return;
-    setPhotoOpacity(1);
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % HERO_PORTRAITS.length);
-    }, 5200);
-    return () => clearInterval(interval);
-  }, [prefersReducedMotion]);
-
-  // Full 60fps particle assembly + morph loop
-  useEffect(() => {
-    if (prefersReducedMotion) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -185,6 +174,18 @@ export function HeroParticlePortrait() {
     let boxH = 0;
     let dpr = 1;
     let currentIdx = 0;
+
+    const isSmallScreen = () => window.innerWidth < 768;
+
+    const mql = window.matchMedia("(max-width: 767px)");
+    const onViewportChange = (e: MediaQueryListEvent) => {
+      if (e.matches && currentIdx !== 0) {
+        currentIdx = 0;
+        setActiveIndex(0);
+        setPhotoOpacity(1);
+      }
+    };
+    mql.addEventListener("change", onViewportChange);
 
     const resizeAndResample = () => {
       const rect = container.getBoundingClientRect();
@@ -368,7 +369,13 @@ export function HeroParticlePortrait() {
       if (cancelled) return;
       holdTimer = setTimeout(() => {
         if (cancelled) return;
-        if (document.hidden) {
+        // On small screens (< 768px), keep ONLY /me/hero-portrait.png (no second image)
+        if (document.hidden || isSmallScreen()) {
+          if (isSmallScreen() && currentIdx !== 0) {
+            currentIdx = 0;
+            setActiveIndex(0);
+            setPhotoOpacity(1);
+          }
           scheduleNextCycle();
           return;
         }
@@ -407,8 +414,9 @@ export function HeroParticlePortrait() {
       cancelAnimationFrame(rafId);
       if (holdTimer) clearTimeout(holdTimer);
       ro.disconnect();
+      mql.removeEventListener("change", onViewportChange);
     };
-  }, [prefersReducedMotion]);
+  }, []);
 
   const currentPortrait =
     HERO_PORTRAITS[activeIndex % HERO_PORTRAITS.length] ?? HERO_PORTRAITS[0];
