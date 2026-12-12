@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 
-import { cancelProgrammaticSmoothScroll } from "@/lib/smooth-scroll";
+import {
+  cancelProgrammaticSmoothScroll,
+  smoothScrollToSection,
+} from "@/lib/smooth-scroll";
 
 const WHEEL_MULTIPLIER = 0.42;
 const MAX_DELTA_PER_EVENT = 76;
@@ -200,6 +203,27 @@ export function SmoothScrollController() {
 
     const onTouchEnd = () => {
       if (touchActive && touchScrolling) {
+        const swipeDistanceUp = touchStartY - lastTouchY; // positive when user swipes down the page
+        const isSmallScreen = window.innerWidth < 768;
+
+        // On small screens, swiping down inside the Hero glides smoothly straight to the Work section
+        if (
+          isSmallScreen &&
+          window.scrollY < window.innerHeight * 0.45 &&
+          swipeDistanceUp > 36
+        ) {
+          if (isAnimating) {
+            cancelAnimationFrame(rafId);
+            isAnimating = false;
+            rafId = 0;
+          }
+          smoothScrollToSection("work", 60, 820);
+          touchActive = false;
+          touchScrolling = false;
+          touchBlocked = false;
+          return;
+        }
+
         // Controlled gentle inertial glide so flicks feel smooth and never skip sections
         const momentum = Math.max(
           -MAX_TOUCH_MOMENTUM,

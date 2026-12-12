@@ -102,10 +102,10 @@ export function HeroSection({
       ref={runwayRef}
       id="hero"
       data-section-id="hero"
-      className="relative z-10 h-[116svh] w-full"
+      className="relative z-10 h-[100svh] w-full md:h-[116svh]"
     >
-      {/* Sticky Full-Screen Hero (NO shrinking — softens into frosted blur-glass upward while Work covers it) */}
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+      {/* Full-Screen Hero: direct smooth flow into Work on mobile; sticky frosted blur-glass on desktop */}
+      <div className="relative h-[100svh] w-full overflow-hidden md:sticky md:top-0">
         <section
           style={{
             backgroundColor: activeTheme.bg,
@@ -135,17 +135,19 @@ export function HeroSection({
             />
           </motion.div>
 
-          {/* EDITORIAL ROLE LAYER (z-[8] — stacks BEHIND the portrait on mobile so "Engineer" tucks cleanly behind your image!) */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-start pr-3 pl-[5px] pt-[calc(22svh-15px)] md:justify-center md:px-8 md:pt-0 md:pb-24">
+          {/* EDITORIAL ROLE LAYER:
+              - On small screens (< md): sits cleanly right above "Hi, I'm Chiedozie..." at z-[8] so ONLY the trailing right letters of single-line "Software Engineer" tuck behind your portrait (z-10)
+              - On desktop (md+): original clean design at z-20 on the left */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-end pr-3 pb-[242px] pl-[5px] sm:pb-[268px] md:z-20 md:justify-center md:px-8 md:pt-4 md:pb-20">
             <motion.div
               style={{ y: sideY, opacity: sideOpacity }}
-              className="flex max-w-[90vw] flex-col items-start gap-2.5 md:max-w-xs md:gap-4 lg:max-w-sm"
+              className="flex flex-col items-start gap-2 md:max-w-xs md:gap-4 lg:max-w-sm"
             >
               <h2
                 style={{ color: activeTheme.heading }}
-                className="text-[clamp(2.35rem,11vw,3.45rem)] leading-[0.94] font-extrabold tracking-[-0.04em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
+                className="text-[clamp(2rem,8.2vw,3rem)] leading-[0.98] font-extrabold tracking-[-0.035em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
               >
-                <span className="block overflow-hidden">
+                <span className="block overflow-hidden whitespace-nowrap">
                   <motion.span
                     initial={{ y: "100%", opacity: 0 }}
                     animate={{ y: "0%", opacity: 1 }}
@@ -154,12 +156,12 @@ export function HeroSection({
                       delay: 0.12,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="block"
+                    className="block whitespace-nowrap"
                   >
                     Full-Stack
                   </motion.span>
                 </span>
-                <span className="block overflow-hidden">
+                <span className="block overflow-hidden whitespace-nowrap">
                   <motion.span
                     initial={{ y: "100%", opacity: 0 }}
                     animate={{ y: "0%", opacity: 1 }}
@@ -168,7 +170,7 @@ export function HeroSection({
                       delay: 0.24,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="block"
+                    className="block whitespace-nowrap"
                   >
                     Software Engineer
                   </motion.span>
@@ -184,14 +186,14 @@ export function HeroSection({
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 style={{ color: activeTheme.muted }}
-                className="max-w-[66vw] text-[11px] font-medium tracking-[0.06em] uppercase sm:text-xs md:max-w-none md:text-[13px]"
+                className="max-w-[64vw] text-[11px] font-medium tracking-[0.06em] uppercase sm:text-xs md:max-w-none md:text-[13px]"
               >
                 Next.js · TypeScript · Convex · React Native
               </motion.p>
             </motion.div>
           </div>
 
-          {/* LARGE PORTRAIT (z-10 — sits IN FRONT of "Engineer" on mobile at extreme right edge; centered on desktop) */}
+          {/* LARGE PORTRAIT (z-10 — extreme right edge on mobile overlapping only the right end of "Software Engineer"; centered on desktop) */}
           <motion.div
             style={{
               filter: heroFilter,
@@ -201,7 +203,7 @@ export function HeroSection({
             className="pointer-events-none absolute inset-0 z-10 will-change-[transform,filter,opacity]"
           >
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-center select-none">
-              <div className="relative flex h-[min(74svh,560px)] w-full translate-x-[34%] items-end justify-center sm:h-[80svh] sm:translate-x-[28%] md:h-[87svh] md:translate-x-0 lg:h-[90svh]">
+              <div className="relative flex h-[min(74svh,560px)] w-full translate-x-[38%] items-end justify-center sm:h-[80svh] sm:translate-x-[32%] md:h-[87svh] md:translate-x-0 lg:h-[90svh]">
                 <div
                   aria-hidden="true"
                   style={{
@@ -249,7 +251,7 @@ export function HeroSection({
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   style={{ color: activeTheme.body }}
-                  className="max-w-[64vw] text-[clamp(12.5px,3.6vw,15.5px)] leading-snug sm:max-w-[60vw] sm:leading-relaxed md:max-w-none md:text-[17px] lg:text-[1.15rem] lg:leading-[1.6]"
+                  className="max-w-[64vw] text-[clamp(13.5px,3.8vw,16.5px)] leading-snug sm:max-w-[60vw] sm:leading-relaxed md:max-w-none md:text-[17px] lg:text-[1.15rem] lg:leading-[1.6]"
                 >
                   {heroIntro}
                 </motion.p>
@@ -295,7 +297,7 @@ export function HeroSection({
               </motion.div>
             </div>
 
-            {/* GIANT ANIMATED DISPLAY NAME — letter-by-letter masked rise + continuous silky live wave */}
+            {/* GIANT ANIMATED COMIC DISPLAY NAME — wider presence + letter-by-letter masked rise & live wave */}
             <motion.div
               style={{
                 y: titleY,
@@ -305,8 +307,12 @@ export function HeroSection({
             >
               <h1
                 aria-label={displayName}
-                style={{ color: activeTheme.heading }}
-                className="flex w-full items-baseline justify-center overflow-hidden font-sans text-[clamp(3.6rem,15.8vw,13.8rem)] leading-[0.86] font-bold tracking-[-0.055em]"
+                style={{
+                  color: activeTheme.heading,
+                  fontFamily:
+                    'var(--font-comic), "Comic Sans MS", "Chalkboard SE", cursive, sans-serif',
+                }}
+                className="flex w-full items-baseline justify-between overflow-hidden px-0.5 text-[clamp(3.9rem,17.2vw,14.5rem)] leading-[0.88] font-bold tracking-[0.01em]"
               >
                 {Array.from(displayName).map((char, idx) => (
                   <motion.span

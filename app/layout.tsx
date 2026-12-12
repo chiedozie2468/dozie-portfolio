@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Comic_Neue, Geist } from "next/font/google";
 
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
@@ -13,6 +13,12 @@ import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+const comicNeue = Comic_Neue({
+  variable: "--font-comic",
+  subsets: ["latin"],
+  weight: ["700"],
 });
 
 const rawSiteUrl =
@@ -316,7 +322,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${comicNeue.variable} h-full antialiased`}
     >
       <head>
         <script
