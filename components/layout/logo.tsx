@@ -5,16 +5,12 @@ import { usePathname } from "next/navigation";
 
 import { useHeroTheme } from "@/components/providers/hero-theme-provider";
 import { useSectionFocus } from "@/components/providers/section-focus-provider";
+import { smoothScrollToSection } from "@/lib/smooth-scroll";
 
 export function Logo() {
   const pathname = usePathname();
   const { setActiveSection } = useSectionFocus();
   const { activeTheme } = useHeroTheme();
-
-  const logoColor =
-    activeTheme.id === "editorial-ivory"
-      ? activeTheme.heading
-      : activeTheme.ringArc;
 
   return (
     <Link
@@ -23,23 +19,30 @@ export function Logo() {
         setActiveSection("hero");
         if (pathname === "/") {
           e.preventDefault();
-          const heroEl = document.getElementById("hero");
-          if (heroEl) {
-            heroEl.scrollIntoView({ behavior: "smooth" });
-          } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
+          smoothScrollToSection("hero", 0, 1050);
           window.history.replaceState(null, "", "/");
         }
       }}
-      style={{
-        fontFamily: '"Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive',
-        color: logoColor,
-        fontWeight: 800,
-      }}
-      className="inline-flex cursor-pointer items-baseline text-xl leading-none font-extrabold tracking-[-0.01em] transition-colors duration-300 hover:opacity-75 sm:text-2xl"
+      className="group inline-flex cursor-pointer items-center gap-2.5 focus:outline-none"
     >
-      <span>Dozie</span>
+      {/* Circular 50% border-radius + 1px border portrait avatar (transparent background) */}
+      <span
+        style={{ borderColor: "rgba(245, 243, 239, 0.35)" }}
+        className="flex size-8 shrink-0 items-end justify-center overflow-hidden rounded-full border transition-transform duration-300 group-hover:scale-105 sm:size-9"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/me/nav-avatar.png"
+          alt="Chiedozie"
+          className="size-full object-cover object-top"
+        />
+      </span>
+      <span
+        style={{ color: activeTheme.heading }}
+        className="font-sans text-[17px] font-semibold tracking-[-0.02em] transition-colors duration-300 sm:text-[18px]"
+      >
+        Chiedozie
+      </span>
     </Link>
   );
 }

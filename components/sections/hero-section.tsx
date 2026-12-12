@@ -1,25 +1,28 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { useRef } from "react";
 
-import { OverviewLineIcon } from "@/components/icons/section-line-icons";
+import {
+  AnimatedDownloadIcon,
+  LiquidSlideButton,
+} from "@/components/motion/animated-icons";
+
+import { HeroParticlePortrait } from "@/components/motion/hero-particle-portrait";
 import { useHeroTheme } from "@/components/providers/hero-theme-provider";
+import { downloadPortfolioCv } from "@/lib/download-portfolio-cv";
 import type { ConvexConnectionState } from "@/lib/hooks/use-portfolio-data";
 import {
   DEFAULT_SITE_SETTINGS,
   type PortfolioProject,
   type PortfolioSiteSettings,
 } from "@/lib/portfolio-data";
-import { cn } from "@/lib/utils";
-
-const HERO_CORNER_WORDS = [
-  "corner.",
-  "world.",
-  "studio.",
-  "space.",
-  "craft.",
-] as const;
+import { smoothScrollToSection } from "@/lib/smooth-scroll";
 
 interface HeroSectionProps {
   connectionState?: ConvexConnectionState;
@@ -29,262 +32,283 @@ interface HeroSectionProps {
 
 export function HeroSection({
   siteSettings = DEFAULT_SITE_SETTINGS,
+  projects = [],
 }: HeroSectionProps) {
-  const { activeTheme, cycleTheme } = useHeroTheme();
+  const { activeTheme } = useHeroTheme();
+  const runwayRef = useRef<HTMLDivElement | null>(null);
 
-  // Images are black-and-white by default; clicking an image toggles its original color
-  const [dpShowColor, setDpShowColor] = useState(false);
-  const [editorialShowColor, setEditorialShowColor] = useState(false);
-  const [wordIndex, setWordIndex] = useState(0);
-  const [wordVisible, setWordVisible] = useState(true);
+  // Smooth scroll choreography:
+  // - Hero does NOT shrink; instead it softens into dark frosted blur-glass upward
+  // - Giant "Chiedozie" glides smoothly UPWARD while the Work sheet rises to cover the Hero!
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ["start start", "end start"],
+  });
 
-  useEffect(() => {
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    const intervalId = setInterval(() => {
-      setWordVisible(false);
-      timeoutId = setTimeout(() => {
-        setWordIndex((prev) => (prev + 1) % HERO_CORNER_WORDS.length);
-        setWordVisible(true);
-      }, 280);
-    }, 2600);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 72,
+    damping: 26,
+    mass: 0.65,
+  });
 
-    return () => {
-      clearInterval(intervalId);
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, []);
+  // Soft, barely-perceptible frosted dissolve (NO shrinking!) as Work rises cleanly over Hero
+  const heroBlurPx = useTransform(smoothProgress, [0.08, 0.92], [0, 7]);
+  const heroFilter = useTransform(heroBlurPx, (v) => `blur(${v.toFixed(1)}px)`);
+  const glassVeilOpacity = useTransform(smoothProgress, [0.06, 0.86], [0, 0.64]);
 
-  const displayWord =
-    !siteSettings.heroDisplayWord || siteSettings.heroDisplayWord === "dozie."
-      ? "chiedozie."
-      : siteSettings.heroDisplayWord;
+  // Portrait drifts very gently upward while softening into warm dark glass
+  const portraitY = useTransform(smoothProgress, [0, 1], [0, -18]);
+  const portraitOpacity = useTransform(smoothProgress, [0.18, 0.9], [1, 0.25]);
 
-  // Only show real images uploaded from the dashboard (never stock /images/hero-*.jpg placeholders)
-  const rawDpUrl =
-    siteSettings.dpImageUrl &&
-    siteSettings.dpImageUrl !== "/images/hero-dp.jpg" &&
-    siteSettings.dpImageUrl !== "/images/hero-editorial.jpg"
-      ? siteSettings.dpImageUrl
-      : "";
-  const rawSecondaryUrl =
-    siteSettings.secondaryImageUrl &&
-    siteSettings.secondaryImageUrl !== "/images/hero-dp.jpg" &&
-    siteSettings.secondaryImageUrl !== "/images/hero-editorial.jpg"
-      ? siteSettings.secondaryImageUrl
-      : "";
+  // Side texts fade softly & gently upward as Work begins to rise
+  const sideY = useTransform(smoothProgress, [0.04, 0.6], [0, -28]);
+  const sideOpacity = useTransform(smoothProgress, [0.04, 0.52], [1, 0]);
 
-  const primaryDpUrl = rawDpUrl || rawSecondaryUrl;
-  const secondaryDpUrl = rawSecondaryUrl || rawDpUrl;
+  // Giant "Chiedozie" glides gently upward and fades completely to 0 before Work reaches the navbar
+  const titleY = useTransform(smoothProgress, [0, 0.72], [0, -56]);
+  const titleOpacity = useTransform(smoothProgress, [0.08, 0.54], [1, 0]);
 
-  // Card 1: Left Hero Image on Big Screen + Only Hero Image on Small Screen (real from dashboard)
-  const dpCard = {
-    category: siteSettings.dpCategory || "PORTRAIT",
-    title: siteSettings.dpTitle || "Chiedozie Onyekwelu",
-    subtitle: siteSettings.dpSubtitle || "— STYLE. /47°",
-    imageUrl: primaryDpUrl,
+  const scrollToWork = () => {
+    smoothScrollToSection("work", 68, 1100);
   };
 
-  // Card 2: Right Hero Image on Big Screen only (real from dashboard)
-  const secondaryCard = {
-    category: siteSettings.secondaryCategory || "EDITORIAL",
-    title: siteSettings.secondaryTitle || "Untitled Res",
-    subtitle: siteSettings.secondarySubtitle || "— PORT. GQ",
-    imageUrl: secondaryDpUrl,
+  const handleDownloadCv = () => {
+    void downloadPortfolioCv({
+      activeTheme,
+      projects,
+      siteSettings,
+    });
   };
 
-  const handleCycleHeroColor = () => {
-    cycleTheme();
-  };
+  const rawName = (siteSettings.heroDisplayWord || "Chiedozie")
+    .replace(/\.+$/, "")
+    .trim();
+  const displayName =
+    rawName.length > 0
+      ? rawName.charAt(0).toUpperCase() + rawName.slice(1)
+      : "Chiedozie";
+
+  const heroIntro =
+    siteSettings.heroDescription &&
+    siteSettings.heroDescription !== DEFAULT_SITE_SETTINGS.heroDescription
+      ? siteSettings.heroDescription.replace(
+          /shipping production web apps/gi,
+          "building production-ready web applications"
+        )
+      : "Hi, I'm Chiedozie Onyekwelu — a full-stack engineer building production-ready web applications, booking engines, and real-time systems with Next.js, TypeScript & Convex.";
 
   return (
-    <section
+    <div
+      ref={runwayRef}
       id="hero"
       data-section-id="hero"
-      style={{
-        backgroundColor: activeTheme.bg,
-        color: activeTheme.heading,
-      }}
-      className="relative h-[calc(100dvh-3.5rem)] min-h-[500px] w-full overflow-hidden transition-colors duration-500 ease-out select-none sm:h-[calc(100dvh-5rem)] md:snap-start md:snap-always"
+      className="relative z-10 h-[116svh] w-full"
     >
-      <div className="relative h-full w-full">
-        {/* 1. Left Vertical "Colors +" — hidden on small screens to prevent crowding; visible on sm+ */}
-        <div className="absolute top-[35%] left-[5.2%] z-30 hidden -translate-y-1/2 items-center sm:flex">
-          <button
-            type="button"
-            onClick={handleCycleHeroColor}
-            style={{ color: activeTheme.heading }}
-            className="inline-flex cursor-pointer items-center gap-3 rounded-full px-1.5 py-2 font-sans text-[11px] font-medium tracking-[0.03em] transition-all duration-300 [writing-mode:vertical-rl] rotate-180 hover:opacity-80 focus:outline-none sm:gap-4 sm:text-[13px]"
+      {/* Sticky Full-Screen Hero (NO shrinking — softens into frosted blur-glass upward while Work covers it) */}
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+        <section
+          style={{
+            backgroundColor: activeTheme.bg,
+            color: activeTheme.heading,
+          }}
+          className="relative flex h-full w-full flex-col justify-between overflow-hidden pt-20 sm:pt-24"
+        >
+          {/* Ambient background + portrait layer that turns into blur-glass upward on scroll */}
+          <motion.div
+            style={{
+              filter: heroFilter,
+              y: portraitY,
+              opacity: portraitOpacity,
+            }}
+            className="pointer-events-none absolute inset-0 will-change-[transform,filter,opacity]"
           >
-            <span>Colors</span>
-            <Plus className="size-3 transition-transform duration-300 sm:size-3.5" />
-          </button>
-        </div>
+            {/* Warm studio ambient spotlight */}
+            <div
+              aria-hidden="true"
+              style={{
+                background: `radial-gradient(760px circle at 50% 48%, ${activeTheme.accentGlow}, transparent 68%), radial-gradient(960px circle at 15% 22%, ${activeTheme.accentGlowSoft}, transparent 65%), radial-gradient(840px circle at 85% 75%, ${activeTheme.accentGlowSoft}, transparent 65%)`,
+              }}
+              className="absolute inset-0"
+            />
+            <div
+              aria-hidden="true"
+              className="studio-grain absolute inset-0 opacity-45"
+            />
 
-        {/* 2. Circular "Colors" Button — visible and centered cleanly on mobile and big screens */}
-        <div className="absolute top-[22%] left-[18%] z-30 -translate-x-1/2 -translate-y-1/2 sm:top-[34%] sm:left-[44%] lg:left-[46%]">
-          <button
-            type="button"
-            onClick={handleCycleHeroColor}
-            aria-label="Change hero color theme"
-            style={{ color: activeTheme.heading }}
-            className="group relative flex size-[48px] cursor-pointer items-center justify-center rounded-full transition-transform duration-300 active:scale-95 focus:outline-none sm:size-[58px] lg:size-[66px]"
-          >
-            <svg
-              viewBox="0 0 100 100"
-              className="pointer-events-none absolute inset-0 size-full -rotate-40 transition-transform duration-500 group-hover:rotate-45"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="46"
-                fill="none"
-                stroke={activeTheme.ringTrack}
-                strokeWidth="1.1"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="46"
-                fill="none"
-                stroke={activeTheme.ringArc}
-                strokeWidth="1.8"
-                strokeDasharray="115 290"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="font-sans text-[9.5px] font-medium tracking-[0.02em] sm:text-[11px]">
-              Colors
-            </span>
-          </button>
-        </div>
-
-        {/* 3. Hero Frames:
-            - Small screen (< sm): ONLY 1 image shows
-            - Big screen (sm+): 2 images show side-by-side, and the left image stretches down to align with the bottom of "chiedozie." (bottom-[5.5%]) */}
-        {(dpCard.imageUrl || secondaryCard.imageUrl) && (
-          <div className="absolute right-0 bottom-[25.5%] z-20 flex items-center gap-3 sm:top-[5%] sm:bottom-[5.5%] sm:gap-5 lg:gap-6">
-            {/* Image 1 (Left on big screen, only image on small screen): bottom aligned with "chiedozie." on big screen */}
-            {dpCard.imageUrl && (
-              <div className="flex w-[56vw] max-w-[245px] shrink-0 flex-col sm:h-full sm:w-[25.5vw] sm:max-w-[355px] lg:w-[26.5vw] lg:max-w-[385px]">
+            {/* LARGE CENTER PORTRAIT — flush to bottom edge */}
+            <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-center select-none">
+              <div className="relative flex h-[74svh] w-full items-end justify-center sm:h-[82svh] md:h-[87svh] lg:h-[90svh]">
                 <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setDpShowColor((prev) => !prev)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setDpShowColor((prev) => !prev);
-                    }
+                  aria-hidden="true"
+                  style={{
+                    background: `radial-gradient(closest-side, ${activeTheme.accentGlow}, transparent 72%)`,
                   }}
-                  title="Click to toggle original color"
-                  className="group relative aspect-[1/1.72] max-h-[56dvh] w-full cursor-pointer overflow-hidden rounded-l-[3px] rounded-r-none bg-surface-secondary sm:aspect-auto sm:h-full sm:max-h-none sm:rounded-[3px]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={dpCard.imageUrl}
-                    alt={dpCard.title}
-                    className={cn(
-                      "size-full rounded-l-[3px] rounded-r-none object-cover object-top transition-all duration-500 sm:rounded-[3px]",
-                      dpShowColor
-                        ? "grayscale-0 contrast-100"
-                        : "grayscale contrast-110"
-                    )}
-                  />
-                </div>
+                  className="pointer-events-none absolute top-[12%] bottom-[8%] w-[min(78vw,560px)] rounded-full blur-3xl"
+                />
+                <HeroParticlePortrait />
               </div>
-            )}
+            </div>
+          </motion.div>
 
-            {/* Image 2 (Right on big screen, hidden on small screen) */}
-            {secondaryCard.imageUrl && (
-              <div className="hidden w-[23vw] max-w-[115px] shrink-0 flex-col sm:flex sm:w-[14vw] sm:max-w-[195px] lg:w-[14.5vw] lg:max-w-[215px]">
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setEditorialShowColor((prev) => !prev)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setEditorialShowColor((prev) => !prev);
-                    }
-                  }}
-                  title="Click to toggle original color"
-                  className="relative aspect-[1/1.48] max-h-[56dvh] w-full cursor-pointer overflow-hidden rounded-l-[3px] rounded-r-none bg-surface-secondary"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={secondaryCard.imageUrl}
-                    alt={secondaryCard.title}
-                    className={cn(
-                      "size-full rounded-l-[3px] rounded-r-none object-cover object-left transition-all duration-500",
-                      editorialShowColor
-                        ? "grayscale-0 contrast-100"
-                        : "grayscale contrast-105"
-                    )}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+          {/* Frosted dark blur-glass veil that smoothly rises on scroll */}
+          <motion.div
+            aria-hidden="true"
+            style={{
+              opacity: glassVeilOpacity,
+            }}
+            className="pointer-events-none absolute inset-0 z-15 bg-[#0D0B0A]/80 backdrop-blur-md"
+          />
 
-        {/* 4. Bottom-Left Personal Intro + Giant "chiedozie." */}
-        <div className="pointer-events-none absolute right-[4.8%] bottom-[4.5%] left-[4.8%] z-20 flex flex-col sm:right-auto sm:bottom-[5.5%] sm:inline-flex">
-          {/* Small heading — larger, thin (font-extralight), moved up ~10px (-translate-y-2.5), with animated changing word */}
+          {/* Subtle bottom scrim so giant white display name pops cleanly */}
           <div
-            style={{ color: activeTheme.heading }}
-            className="mb-3.5 flex -translate-y-2.5 items-center gap-2.5 opacity-90 transition-colors duration-500 sm:mb-4 sm:gap-3.5 sm:pl-[3.35rem] lg:pl-[3.8rem] xl:pl-[4.25rem]"
-          >
-            <OverviewLineIcon className="size-6 shrink-0 stroke-[1.1] sm:size-9 lg:size-11" />
-            <span className="inline-flex items-baseline font-sans text-2xl leading-none font-extralight tracking-[-0.03em] whitespace-nowrap sm:text-4xl lg:text-[2.75rem] xl:text-[3.15rem]">
-              <span>Welcome to my&nbsp;</span>
-              <span
-                style={{
-                  color:
-                    activeTheme.id === "editorial-ivory"
-                      ? activeTheme.heading
-                      : activeTheme.ringArc,
-                }}
-                className={cn(
-                  "inline-block font-extralight transition-all duration-300 ease-out",
-                  wordVisible
-                    ? "translate-y-0 opacity-100"
-                    : "-translate-y-2 opacity-0"
-                )}
+            aria-hidden="true"
+            style={{
+              background: `linear-gradient(to top, ${activeTheme.bg} 0%, transparent 28%)`,
+            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[30%]"
+          />
+
+          {/* Foreground Content: Animated Left Role + Larger Right Pitch/CTA (shifted slightly right & down) */}
+          <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-3 sm:px-8 sm:pb-5">
+            <div className="flex flex-1 flex-col justify-start gap-6 pt-4 md:flex-row md:items-center md:justify-between md:gap-8 md:pb-20">
+              {/* LEFT: Animated Role Headline + Stack Line */}
+              <motion.div
+                style={{ y: sideY, opacity: sideOpacity }}
+                className="flex max-w-xs flex-col items-start gap-4 lg:max-w-sm"
               >
-                {HERO_CORNER_WORDS[wordIndex]}
-              </span>
-            </span>
+                <h2
+                  style={{ color: activeTheme.heading }}
+                  className="text-3xl leading-[1.06] font-medium tracking-[-0.03em] sm:text-4xl lg:text-[2.8rem]"
+                >
+                  <span className="block overflow-hidden">
+                    <motion.span
+                      initial={{ y: "100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={{
+                        duration: 0.7,
+                        delay: 0.12,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="block"
+                    >
+                      Full-Stack
+                    </motion.span>
+                  </span>
+                  <span className="block overflow-hidden">
+                    <motion.span
+                      initial={{ y: "100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={{
+                        duration: 0.7,
+                        delay: 0.24,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="block"
+                    >
+                      Software Engineer
+                    </motion.span>
+                  </span>
+                </h2>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.42,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ color: activeTheme.muted }}
+                  className="text-xs font-medium tracking-[0.07em] uppercase sm:text-[13px]"
+                >
+                  Next.js · TypeScript · Convex · React Native
+                </motion.p>
+              </motion.div>
+
+              {/* RIGHT: Enlarged & Animated Senior Pitch + Buttons — nudged right & down */}
+              <motion.div
+                style={{ y: sideY, opacity: sideOpacity }}
+                className="flex max-w-sm flex-col items-start gap-6 md:mt-16 md:max-w-[355px] md:translate-x-4 lg:mt-20 lg:max-w-[400px] lg:translate-x-8"
+              >
+                <motion.p
+                  initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{
+                    duration: 0.72,
+                    delay: 0.32,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ color: activeTheme.body }}
+                  className="text-base leading-relaxed sm:text-[17px] lg:text-[1.15rem] lg:leading-[1.6]"
+                >
+                  {heroIntro}
+                </motion.p>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.48,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="flex flex-wrap items-center gap-3.5"
+                >
+                  <LiquidSlideButton
+                    type="button"
+                    size="lg"
+                    label="See my works"
+                    onClick={scrollToWork}
+                    accentColor={activeTheme.accent}
+                    accentTextColor={activeTheme.accentBtnText}
+                    shadowGlow={activeTheme.accentGlow}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadCv}
+                    style={{
+                      backgroundColor: "rgba(255, 255, 255, 0.06)",
+                      borderColor: activeTheme.border,
+                      color: activeTheme.heading,
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-2.5 overflow-visible rounded-full border px-6 py-3.5 text-sm font-medium backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 sm:text-base"
+                  >
+                    <AnimatedDownloadIcon
+                      className="size-5"
+                      style={{ color: activeTheme.accent }}
+                    />
+                    <span>CV</span>
+                  </button>
+                </motion.div>
+              </motion.div>
+            </div>
+
+            {/* GIANT DISPLAY NAME — rises smoothly UPWARD on scroll while Work comes up to cover Hero! */}
+            <motion.div
+              initial={{ opacity: 0, y: 36 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.85,
+                delay: 0.18,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              style={{
+                y: titleY,
+                opacity: titleOpacity,
+              }}
+              className="pointer-events-none relative z-20 mt-auto pt-44 will-change-transform select-none sm:pt-52 md:pt-0"
+            >
+              <h1
+                style={{ color: activeTheme.heading }}
+                className="w-full text-center font-sans text-[clamp(3.6rem,15.8vw,13.8rem)] leading-[0.84] font-bold tracking-[-0.055em]"
+              >
+                {displayName}
+              </h1>
+            </motion.div>
           </div>
-
-          <p
-            style={{ color: activeTheme.body }}
-            className="mb-2.5 max-w-[88vw] font-sans text-xs leading-relaxed font-normal transition-colors duration-500 sm:mb-4 sm:w-0 sm:min-w-full sm:max-w-none sm:text-base sm:leading-snug lg:text-lg xl:text-xl"
-          >
-            {siteSettings.heroDescription &&
-            siteSettings.heroDescription !==
-              DEFAULT_SITE_SETTINGS.heroDescription ? (
-              siteSettings.heroDescription
-            ) : (
-              <>
-                I build digital experiences that turn ideas into useful products
-                <span className="hidden sm:inline">
-                  , combining creativity, technology, and a focus on solving
-                  real problems
-                </span>
-                .
-              </>
-            )}
-          </p>
-
-          <h1
-            aria-label={displayWord}
-            style={{ color: activeTheme.heading }}
-            className="font-sans text-[clamp(2.75rem,13vw,8.2rem)] leading-[0.82] font-black tracking-[-0.045em] whitespace-nowrap transition-colors duration-500 sm:text-[clamp(2.35rem,8.4vw,8.2rem)]"
-          >
-            {displayWord}
-          </h1>
-        </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

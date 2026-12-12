@@ -2,7 +2,7 @@
 
 import { ConvexHttpClient } from "convex/browser";
 import { useQuery } from "convex/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { getConvexUrl } from "@/components/providers/convex-client-provider";
 import { api } from "@/convex/_generated/api";
@@ -21,12 +21,52 @@ export type ConvexConnectionState =
   | "live"
   | "awaiting-initial-deploy";
 
+const CANONICAL_ORDER = [
+  "kollatunez",
+  "followpoint",
+  "techfasta",
+  "nogadata",
+  "bridge",
+  "workason",
+] as const;
+
+function getCanonicalRank(project: PortfolioProject): number {
+  const key = `${project.slug} ${project.title}`.toLowerCase();
+  const idx = CANONICAL_ORDER.findIndex((token) => key.includes(token));
+  return idx === -1 ? 50 + (project.order ?? 99) : idx;
+}
+
+/**
+ * Always merges remote Convex projects with built-in portfolio projects (so newly added
+ * projects like The Bridge & Workason always appear immediately, even before seeding Convex)
+ * and sorts them cleanly: KollaTunez -> Followpoint -> TechFasta -> NogaData -> The Bridge -> Workason.
+ */
+function mergeWithBuiltInProjects(
+  remoteProjects: PortfolioProject[]
+): PortfolioProject[] {
+  const normalizedRemote = remoteProjects.map(normalizePortfolioProject);
+  const existingKeys = new Set(
+    normalizedRemote.map((p) => `${p.slug} ${p.title}`.toLowerCase())
+  );
+
+  const missingBuiltIns = INITIAL_PROJECTS.filter((builtIn) => {
+    const slugLower = builtIn.slug.toLowerCase();
+    const titleLower = builtIn.title.toLowerCase();
+    for (const k of existingKeys) {
+      if (k.includes(slugLower) || k.includes(titleLower)) return false;
+    }
+    return true;
+  }).map(normalizePortfolioProject);
+
+  return [...normalizedRemote, ...missingBuiltIns].sort(
+    (a, b) => getCanonicalRank(a) - getCanonicalRank(b)
+  );
+}
+
 export function usePortfolioData() {
-  // Real-time subscription via Convex WebSocket
   const liveData = useQuery(api.portfolio.getPortfolioData, {});
 
-  const [projects, setProjects] =
-    useState<PortfolioProject[]>(INITIAL_PROJECTS);
+  const [httpProjects, setHttpProjects] = useState<PortfolioProject[]>([]);
   const [capabilities, setCapabilities] = useState<CapabilityGroup[]>(
     INITIAL_CAPABILITIES
   );
@@ -36,13 +76,18 @@ export function usePortfolioData() {
   const [connectionState, setConnectionState] =
     useState<ConvexConnectionState>("connecting");
 
-  // Sync real-time query results immediately whenever Convex updates
+  // Always derive the active project list via useMemo so new built-in projects & ordering apply instantly
+  const projects = useMemo(() => {
+    const source =
+      liveData?.projects && liveData.projects.length > 0
+        ? liveData.projects
+        : httpProjects;
+    return mergeWithBuiltInProjects(source);
+  }, [liveData, httpProjects]);
+
   useEffect(() => {
     if (!liveData) return;
 
-    if (liveData.projects && liveData.projects.length > 0) {
-      setProjects(liveData.projects.map(normalizePortfolioProject));
-    }
     if (liveData.capabilities && liveData.capabilities.length > 0) {
       setCapabilities(liveData.capabilities);
     }
@@ -58,7 +103,7 @@ export function usePortfolioData() {
       const result = await client.query(api.portfolio.getPortfolioData, {});
 
       if (result.projects && result.projects.length > 0) {
-        setProjects(result.projects.map(normalizePortfolioProject));
+        setHttpProjects(result.projects);
       }
       if (result.capabilities && result.capabilities.length > 0) {
         setCapabilities(result.capabilities);
@@ -92,7 +137,7 @@ export function usePortfolioData() {
         if (cancelled) return;
 
         if (result.projects && result.projects.length > 0) {
-          setProjects(result.projects.map(normalizePortfolioProject));
+          setHttpProjects(result.projects);
         }
         if (result.capabilities && result.capabilities.length > 0) {
           setCapabilities(result.capabilities);

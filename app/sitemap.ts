@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
-import { INITIAL_PROJECTS } from "@/lib/portfolio-data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://dozie-portfolio.vercel.app";
+  const rawSiteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://dozie-portfolio.vercel.app");
+  const siteUrl = rawSiteUrl.replace(/\/+$/, "");
   const now = new Date();
 
-  const staticRoutes: MetadataRoute.Sitemap = [
+  return [
     {
       url: siteUrl,
       lastModified: now,
@@ -29,18 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${siteUrl}/contact`,
       lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.85,
     },
   ];
-
-  const projectRoutes: MetadataRoute.Sitemap = INITIAL_PROJECTS.map(
-    (project) => ({
-      url: `${siteUrl}/projects/${project.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })
-  );
-
-  return [...staticRoutes, ...projectRoutes];
 }

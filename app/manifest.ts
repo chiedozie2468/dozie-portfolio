@@ -2,19 +2,24 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Chiedozie Onyekwelu (Dozie) — Software Developer Portfolio",
-    short_name: "Dozie",
+    name: "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer",
+    short_name: "Chiedozie",
     description:
-      "Full-Stack Software Developer, Web & Mobile App Engineer building digital products with React, Next.js, TypeScript, React Native, and Convex.",
+      "Full-Stack Software Engineer building production-ready web & mobile applications with Next.js, TypeScript, React, React Native, Node.js, and Convex.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F8F8F6",
-    theme_color: "#0D0D0D",
+    background_color: "#100E0D",
+    theme_color: "#100E0D",
     icons: [
       {
         src: "/favicon.ico",
         sizes: "any",
         type: "image/x-icon",
+      },
+      {
+        src: "/me/nav-avatar.png",
+        sizes: "512x512",
+        type: "image/png",
       },
     ],
   };

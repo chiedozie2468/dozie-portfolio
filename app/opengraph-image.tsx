@@ -1,15 +1,29 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
 export const alt =
-  "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Developer & Web Engineer";
+  "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer";
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+async function loadPortraitDataUrl(): Promise<string | null> {
+  try {
+    const file = await readFile(
+      join(process.cwd(), "public/me/hero-portrait.png")
+    );
+    return `data:image/png;base64,${file.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+export default async function OpenGraphImage() {
+  const portraitSrc = await loadPortraitDataUrl();
+
   return new ImageResponse(
     (
       <div
@@ -17,99 +31,151 @@ export default function OpenGraphImage() {
           height: "100%",
           width: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          backgroundColor: "#F8F8F6",
-          color: "#0D0D0D",
-          padding: "64px 72px",
+          position: "relative",
+          backgroundColor: "#100E0D",
+          color: "#F5F3EF",
           fontFamily: "sans-serif",
+          overflow: "hidden",
         }}
       >
+        {/* Warm matte ember ambient glow */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(circle at 78% 55%, rgba(232,107,44,0.32) 0%, rgba(232,107,44,0.08) 42%, rgba(16,14,13,0) 72%), radial-gradient(circle at 12% 18%, rgba(232,107,44,0.14) 0%, rgba(16,14,13,0) 55%)",
           }}
-        >
-          <span
-            style={{
-              fontSize: 32,
-              fontWeight: 800,
-              letterSpacing: "-0.03em",
-            }}
-          >
-            Dozie
-          </span>
-          <span
-            style={{
-              fontSize: 18,
-              fontWeight: 500,
-              color: "#525252",
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-            }}
-          >
-            Full-Stack Software Developer · Lagos, Nigeria
-          </span>
-        </div>
+        />
 
+        {/* Left Editorial Column */}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "18px",
+            justifyContent: "space-between",
+            width: portraitSrc ? "64%" : "100%",
+            height: "100%",
+            padding: "54px 58px",
+            position: "relative",
+            zIndex: 10,
           }}
         >
-          <div
-            style={{
-              fontSize: 28,
-              fontWeight: 300,
-              color: "#404040",
-            }}
-          >
-            Welcome to my corner.
+          {/* Top identity row */}
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div
+              style={{
+                width: "12px",
+                height: "12px",
+                borderRadius: "9999px",
+                backgroundColor: "#E86B2C",
+              }}
+            />
+            <span
+              style={{
+                fontSize: 20,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "#E86B2C",
+              }}
+            >
+              Chiedozie Onyekwelu · Dozie
+            </span>
           </div>
-          <div
-            style={{
-              fontSize: 112,
-              fontWeight: 900,
-              letterSpacing: "-0.05em",
-              lineHeight: 0.9,
-              color: "#0D0D0D",
-            }}
-          >
-            chiedozie.
+
+          {/* Center headline */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            <div
+              style={{
+                fontSize: 74,
+                fontWeight: 800,
+                letterSpacing: "-0.045em",
+                lineHeight: 0.96,
+                color: "#F5F3EF",
+              }}
+            >
+              Full-Stack Software Engineer
+            </div>
+            <div
+              style={{
+                fontSize: 24,
+                fontWeight: 400,
+                color: "#B5AFA8",
+                lineHeight: 1.4,
+                maxWidth: "660px",
+              }}
+            >
+              Building production-ready web applications, booking engines, CRM
+              workflows &amp; real-time systems.
+            </div>
           </div>
+
+          {/* Bottom stack + contact */}
           <div
             style={{
-              fontSize: 26,
-              fontWeight: 400,
-              color: "#262626",
-              maxWidth: "920px",
-              lineHeight: 1.35,
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+              borderTop: "1px solid rgba(245, 243, 239, 0.14)",
+              paddingTop: "22px",
             }}
           >
-            I build digital experiences that turn ideas into useful products —
-            React, Next.js, TypeScript, React Native &amp; Convex.
+            <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+              {["Next.js", "TypeScript", "React Native", "Convex", "Node.js"].map(
+                (tech) => (
+                  <span
+                    key={tech}
+                    style={{
+                      fontSize: 16,
+                      fontWeight: 600,
+                      color: "#F5F3EF",
+                      backgroundColor: "rgba(245, 243, 239, 0.08)",
+                      border: "1px solid rgba(245, 243, 239, 0.16)",
+                      borderRadius: "9999px",
+                      padding: "6px 16px",
+                    }}
+                  >
+                    {tech}
+                  </span>
+                )
+              )}
+            </div>
+            <span style={{ fontSize: 17, color: "#8E8780" }}>
+              dozie-portfolio.vercel.app · github.com/chiedozie2468
+            </span>
           </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderTop: "1px solid #DFDFDC",
-            paddingTop: "24px",
-            fontSize: 18,
-            color: "#525252",
-          }}
-        >
-          <span>Chiedozie Onyekwelu</span>
-          <span>chiedozieonyekwelu989@gmail.com · +234 915 325 1972</span>
-        </div>
+        {/* Right Portrait Column */}
+        {portraitSrc && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "center",
+              width: "36%",
+              height: "100%",
+              paddingRight: "24px",
+              position: "relative",
+              zIndex: 10,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={portraitSrc}
+              alt="Chiedozie Onyekwelu"
+              width={420}
+              height={580}
+              style={{
+                width: "100%",
+                height: "92%",
+                objectFit: "contain",
+                objectPosition: "bottom center",
+              }}
+            />
+          </div>
+        )}
       </div>
     ),
     {

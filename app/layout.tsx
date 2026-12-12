@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist } from "next/font/google";
 
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/layout/theme-provider";
-import { AntigravityTiles } from "@/components/motion/antigravity-tiles";
-import { BubbleRopeScroll } from "@/components/motion/bubble-rope-scroll";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
 import { HeroThemeProvider } from "@/components/providers/hero-theme-provider";
 import { SectionFocusProvider } from "@/components/providers/section-focus-provider";
@@ -17,24 +15,17 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://dozie-portfolio.vercel.app";
+const rawSiteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://dozie-portfolio.vercel.app");
+const siteUrl = rawSiteUrl.replace(/\/+$/, "");
 
 const seoTitle =
-  "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Developer & Web Engineer";
+  "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer";
 const seoDescription =
-  "Official portfolio of Chiedozie Onyekwelu (Dozie) — Full-Stack Software Developer, Web & Mobile App Engineer building fast, scalable digital products with React, Next.js, TypeScript, React Native, Node.js, and Convex.";
+  "Official portfolio of Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer building production-ready web & mobile applications, booking platforms, and real-time systems with Next.js, TypeScript, React, React Native, Node.js, and Convex.";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -43,9 +34,22 @@ const structuredData = {
       "@type": "Person",
       "@id": `${siteUrl}/#person`,
       name: "Chiedozie Onyekwelu",
-      alternateName: ["Dozie", "Chiedozie", "Onyekwelu Chiedozie"],
+      givenName: "Chiedozie",
+      familyName: "Onyekwelu",
+      alternateName: [
+        "Dozie",
+        "Chiedozie",
+        "Onyekwelu Chiedozie",
+        "Dozie Onyekwelu",
+        "Cheidozie Onyekwelu",
+        "Chiedozie Onyekwelus",
+        "Cheidozie Onyekwelus",
+        "Dozie Dev",
+        "chiedozie2468",
+      ],
       url: siteUrl,
-      jobTitle: "Full-Stack Software Developer & Web Engineer",
+      image: `${siteUrl}/opengraph-image`,
+      jobTitle: "Full-Stack Software Engineer",
       description: seoDescription,
       email: "mailto:chiedozieonyekwelu989@gmail.com",
       telephone: "+2349153251972",
@@ -61,7 +65,7 @@ const structuredData = {
         name: "Miva Open University",
       },
       knowsAbout: [
-        "Software Development",
+        "Software Engineering",
         "Full-Stack Web Development",
         "Mobile App Development",
         "JavaScript",
@@ -71,22 +75,27 @@ const structuredData = {
         "Next.js",
         "Tailwind CSS",
         "Node.js",
+        "PostgreSQL",
+        "MongoDB",
         "Convex",
         "Firebase",
-        "Clerk",
+        "AWS",
+        "Docker",
         "UI/UX Engineering",
       ],
       sameAs: [
         "https://github.com/chiedozie2468",
         "https://linkedin.com/in/chiedozie-onyekwelu",
         "https://instagram.com/chiedozie",
+        "https://wa.me/2349153251972",
       ],
     },
     {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
-      name: "Chiedozie Onyekwelu (Dozie) — Software Developer Portfolio",
+      name: "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer Portfolio",
+      alternateName: ["Dozie Portfolio", "Chiedozie Portfolio"],
       description: seoDescription,
       publisher: {
         "@id": `${siteUrl}/#person`,
@@ -102,6 +111,79 @@ const structuredData = {
       mainEntity: {
         "@id": `${siteUrl}/#person`,
       },
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${siteUrl}/#projects`,
+      name: "Selected Production Work by Chiedozie Onyekwelu (Dozie)",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          item: {
+            "@type": "SoftwareApplication",
+            name: "KollaTunez Tours",
+            url: "https://kollatuneztours.com/",
+            applicationCategory: "TravelApplication",
+            creator: { "@id": `${siteUrl}/#person` },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          item: {
+            "@type": "SoftwareApplication",
+            name: "Followpoint",
+            url: "https://www.followpoint.ng/",
+            applicationCategory: "BusinessApplication",
+            creator: { "@id": `${siteUrl}/#person` },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          item: {
+            "@type": "SoftwareApplication",
+            name: "TechFasta",
+            url: "https://www.techfasta.com/",
+            applicationCategory: "WebApplication",
+            creator: { "@id": `${siteUrl}/#person` },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          item: {
+            "@type": "SoftwareApplication",
+            name: "NogaData JSAP",
+            url: "https://www.nogadata.com/jsap",
+            applicationCategory: "EducationalApplication",
+            creator: { "@id": `${siteUrl}/#person` },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 5,
+          item: {
+            "@type": "SoftwareApplication",
+            name: "The Bridge",
+            url: "https://bridge-zeta-dun.vercel.app/",
+            applicationCategory: "BusinessApplication",
+            creator: { "@id": `${siteUrl}/#person` },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 6,
+          item: {
+            "@type": "SoftwareApplication",
+            name: "Workason",
+            url: "https://workason.vercel.app/",
+            applicationCategory: "BusinessApplication",
+            creator: { "@id": `${siteUrl}/#person` },
+          },
+        },
+      ],
     },
   ],
 };
@@ -123,11 +205,18 @@ export const metadata: Metadata = {
     "Dozie",
     "Chiedozie",
     "Onyekwelu Chiedozie",
+    "Dozie Onyekwelu",
+    "Cheidozie Onyekwelu",
+    "Chiedozie Onyekwelus",
+    "Cheidozie Onyekwelus",
     "Dozie Portfolio",
+    "Chiedozie Portfolio",
     "Chiedozie Onyekwelu Portfolio",
+    "chiedozie2468",
+    "Software Engineer",
     "Software Developer",
     "Full-Stack Developer",
-    "Full Stack Software Engineer",
+    "Full-Stack Software Engineer",
     "Web Developer",
     "Frontend Developer",
     "Backend Developer",
@@ -138,20 +227,22 @@ export const metadata: Metadata = {
     "JavaScript Developer",
     "React Native Developer",
     "Convex Developer",
-    "Software Developer in Nigeria",
+    "Software Engineer in Nigeria",
     "Software Developer in Lagos",
-    "Web Developer in Lagos",
-    "Web Developer in Nigeria",
-    "Enugu Software Developer",
-    "Hire Software Developer",
-    "Freelance Software Developer",
-    "Freelance Web Developer",
+    "Remote Full-Stack Engineer",
+    "Hire Full-Stack Engineer",
     "Miva Open University Computer Science",
     "KollaTunez Tours",
     "Followpoint",
-    "NogaData JSAP",
     "TechFasta",
+    "NogaData JSAP",
+    "The Bridge Hospitality",
+    "Workason",
   ],
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "any" }],
+    apple: [{ url: "/me/nav-avatar.png", type: "image/png" }],
+  },
   alternates: {
     canonical: "/",
   },
@@ -172,19 +263,36 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Chiedozie Onyekwelu (Dozie) — Software Developer",
+    siteName: "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer",
     title: seoTitle,
     description: seoDescription,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer",
+        type: "image/png",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: seoTitle,
     description: seoDescription,
     creator: "@chiedozie",
+    images: [
+      {
+        url: "/twitter-image",
+        width: 1200,
+        height: 630,
+        alt: "Chiedozie Onyekwelu (Dozie) — Full-Stack Software Engineer",
+      },
+    ],
   },
   verification: {
     other: {
-      "me": ["mailto:chiedozieonyekwelu989@gmail.com", siteUrl],
+      me: ["mailto:chiedozieonyekwelu989@gmail.com", siteUrl],
     },
   },
 };
@@ -194,8 +302,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F8F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0F17" },
+    { media: "(prefers-color-scheme: dark)", color: "#100E0D" },
+    { media: "(prefers-color-scheme: light)", color: "#100E0D" },
   ],
 };
 
@@ -208,7 +316,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased`}
+      className={`${geistSans.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -216,18 +324,19 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </head>
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-full flex-col bg-[var(--studio-bg)] text-[var(--studio-heading)]"
+      >
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >
           <ConvexClientProvider>
             <SectionFocusProvider>
               <HeroThemeProvider>
-                <AntigravityTiles />
-                <BubbleRopeScroll />
                 <Navbar />
                 <main className="relative flex-1">{children}</main>
                 <Footer />

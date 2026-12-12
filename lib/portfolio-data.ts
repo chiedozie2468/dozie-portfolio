@@ -214,7 +214,7 @@ export const DEFAULT_SITE_SETTINGS: PortfolioSiteSettings = {
   aboutToolsText:
     "HTML, CSS, JavaScript, TypeScript, React, React Native, Next.js, Tailwind CSS, Convex, Firebase, Clerk, Git, GitHub, Node.js, Vercel",
   aboutAchievementsLead:
-    "Shipped 4+ live production platforms serving real users, event bookings, and school exam records.",
+    "Engineered and shipped live production platforms serving real users across event bookings, CRM workflows, and academic portals.",
   aboutAchievementsSub:
     "95+ performance scores, fast QR ticket verification, and dependable full-stack delivery.",
   contactPhone: "09153251972",
@@ -240,9 +240,9 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
     outcome:
       "Eliminated booking conflicts with transactional Convex mutations and reduced event check-in verification time to under 3 seconds per guest.",
     metrics: [
-      "Zero double-booking race conditions via transactional Convex mutations",
-      "< 3s QR ticket verification at venue entry",
-      "Automated PDF ticket & receipt dispatch via Resend",
+      "Prevented double-bookings with real-time live seat availability",
+      "Fast under-3-second QR ticket scanning at event entry",
+      "Automatic PDF ticket and receipt emails sent right after booking",
     ],
     stack: [
       "Next.js 16",
@@ -274,9 +274,9 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
     outcome:
       "Centralized pipeline visibility with real-time multi-device sync and instant one-click PDF status briefings.",
     metrics: [
-      "Real-time pipeline synchronization across desktop & mobile",
-      "Schema-validated migrations & automated unit tests via convex-test",
-      "Instant client-side PDF dossier & roster generation",
+      "Live client updates synced instantly across desktop and mobile",
+      "Reliable automated checks so follow-ups and lead records stay accurate",
+      "One-click downloadable PDF client summaries and team reports",
     ],
     stack: [
       "Next.js 16",
@@ -308,9 +308,9 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
     outcome:
       "Processed multi-school candidate cohorts with automated duplicate detection and instant PDF/Excel export for exam administrators.",
     metrics: [
-      "Bulk XLSX template ingestion & schema normalization",
-      "Automated school-level PDF candidate manifests",
-      "Role-isolated administrative verification workflow",
+      "Fast bulk student uploads from Excel spreadsheets with automatic error checks",
+      "Instant printable PDF exam rosters and hall lists for each school",
+      "Separate secure portals for school coordinators and exam admins",
     ],
     stack: [
       "Next.js",
@@ -323,7 +323,7 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
     liveUrl: "https://nogadata.vercel.app/",
     themeColor: "purple",
     featured: true,
-    order: 3,
+    order: 4,
   },
   {
     slug: "techfasta",
@@ -341,9 +341,9 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
     outcome:
       "Delivered consistent 95+ Lighthouse performance scores with zero-downtime content updates.",
     metrics: [
-      "95+ Lighthouse performance & Core Web Vitals",
-      "Reactive content updates without full-page rebuilds",
-      "Automated Sharp WebP asset compression",
+      "Super-fast page loading speeds scored 95+ for smooth browsing",
+      "Instant live article and content updates without downtime",
+      "Automatic image compression so photos stay crisp while loading fast",
     ],
     stack: [
       "Next.js",
@@ -356,7 +356,76 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
     liveUrl: "https://techfasta.com/",
     themeColor: "blue",
     featured: true,
-    order: 4,
+    order: 3,
+  },
+  {
+    slug: "the-bridge",
+    title: "The Bridge",
+    subtitle:
+      "Luxury hospitality & event coordination agency platform with B&W mosaic gallery, editorial blog & inquiry routing",
+    category: "Full-Stack",
+    year: "2026",
+    status: "Production",
+    summary:
+      "Bespoke digital flagship for The Bridge hospitality and event coordination agency, featuring an animated B&W-to-color mosaic gallery with focused lightbox modals, Next.js 16 editorial blog, glassmorphic alerts, and automated email routing.",
+    problem:
+      "The agency needed an elevated hospitality presence capable of showcasing large visual event galleries smoothly across desktop and mobile without heading/CTA clipping or slow loads.",
+    architecture:
+      "Engineered on Next.js 16, React 19, TypeScript, Framer Motion, Firebase Auth, Sharp image optimization, Nodemailer, and Vercel Speed Insights.",
+    outcome:
+      "Elevated brand presence with fluid gallery interactions, crisp editorial typography, zero mobile layout clipping, and dependable inquiry delivery.",
+    metrics: [
+      "Built an animated black-and-white event gallery that opens into full color",
+      "Fixed blog page loading issues and stopped mobile headlines and buttons from clipping",
+      "Added smooth branded notifications, secure login, and direct email inquiry routing",
+    ],
+    stack: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Framer Motion",
+      "Firebase Auth",
+      "Sharp",
+      "Nodemailer",
+    ],
+    liveUrl: "https://bridge-zeta-dun.vercel.app/",
+    themeColor: "rose",
+    featured: true,
+    order: 5,
+  },
+  {
+    slug: "workason",
+    title: "Workason",
+    subtitle:
+      "Modern talent marketplace redesign with interactive freelancer dashboard, escrow tracking & job application workflows",
+    category: "Platform",
+    year: "2026",
+    status: "Production",
+    summary:
+      "Complete UI/UX and frontend engineering redesign for Workason's talent marketplace, featuring interactive talent search, multi-mode job applications (profile CV & manual entry), live SVG impact charts, escrow cards, and affiliate dashboards.",
+    problem:
+      "Freelancers and employers faced cluttered navigation, fragmented job discovery, and cramped mobile layouts across dashboard, escrow, and profile setup flows.",
+    architecture:
+      "Built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, GSAP, and Motion — delivering smooth scroll choreography, dedicated sidebar screens, dynamic user auth modals, and responsive mobile-first layouts.",
+    outcome:
+      "Delivered a cohesive, high-conversion marketplace experience with seamless mobile usability, interactive escrow & fintech cards, and streamlined hiring workflows.",
+    metrics: [
+      "Built an interactive freelancer dashboard for escrow tracking, alerts, and settings",
+      "Added easy job applications with profile CV upload, manual entry, and live charts",
+      "Fixed mobile menus, escrow card spacing, and sign-in popups on smaller screens",
+    ],
+    stack: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "GSAP",
+      "Motion",
+    ],
+    liveUrl: "https://workason.vercel.app/",
+    themeColor: "terracotta",
+    featured: true,
+    order: 6,
   },
 ];
 
@@ -399,12 +468,33 @@ export function normalizePortfolioProject(
       resolvedLiveUrl = "https://nogadata.vercel.app/";
     else if (key.includes("techfasta") || key.includes("echfasta"))
       resolvedLiveUrl = "https://techfasta.com/";
+    else if (key.includes("workason"))
+      resolvedLiveUrl = "https://workason.vercel.app/";
+    else if (key.includes("bridge"))
+      resolvedLiveUrl = "https://bridge-zeta-dun.vercel.app/";
   }
+
+  // Upgrade legacy overly-technical metric strings from Convex into clear plain-English impact lines
+  const builtInMatch = INITIAL_PROJECTS.find(
+    (p) =>
+      p.slug.toLowerCase() === (project.slug || "").toLowerCase() ||
+      p.title.toLowerCase() === cleanTitle.toLowerCase()
+  );
+  const hasTechnicalJargon = (project.metrics || []).some((m) =>
+    /race conditions|transactional convex|schema-validated|xlsx template ingestion|convex-test|resend|sharp webp/i.test(
+      m
+    )
+  );
+  const resolvedMetrics =
+    hasTechnicalJargon && builtInMatch
+      ? builtInMatch.metrics
+      : project.metrics;
 
   return {
     ...project,
     title: cleanTitle,
     liveUrl: resolvedLiveUrl,
+    metrics: resolvedMetrics,
   };
 }
 

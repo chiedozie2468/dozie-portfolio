@@ -1,509 +1,302 @@
 "use client";
 
-import { animate, stagger } from "animejs";
 import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Globe,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { Check, ChevronRight, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { ProjectLineIcon } from "@/components/icons/section-line-icons";
+import { LiquidSlideButton } from "@/components/motion/animated-icons";
+
 import { useHeroTheme } from "@/components/providers/hero-theme-provider";
-import { useSectionFocus } from "@/components/providers/section-focus-provider";
 import {
-  DEVELOPER_PROFILE,
-  getProjectColorTheme,
   normalizePortfolioProject,
   type PortfolioProject,
 } from "@/lib/portfolio-data";
+import { smoothScrollToY } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
 
 interface SelectedWorkSectionProps {
   projects: PortfolioProject[];
 }
 
-const DEFAULT_PROJECT_IMAGES = [
-  "/images/work-1.jpg",
-  "/images/work-2.jpg",
-  "/images/work-3.jpg",
-  "/images/hero-editorial.jpg",
+/**
+ * 6 stepped warm butter-to-caramel book-page tones (~20% richer per card)
+ * with 1px dark top border along the curved top-left & top-right corners.
+ */
+const WORK_ROW_TONES = [
+  "#EFE6D2", // 1 — KollaTunez Tours
+  "#E7D9BE", // 2 — Followpoint
+  "#DECAA6", // 3 — TechFasta
+  "#D4BA8E", // 4 — NogaData JSAP
+  "#C9A776", // 5 — The Bridge
+  "#BE9560", // 6 — Workason
 ] as const;
 
-function normalizeLiveUrl(
-  url?: string,
-  slug?: string,
-  title?: string
-): string | undefined {
-  if (url && url.trim()) {
-    const trimmed = url.trim();
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
-    return `https://${trimmed}`;
-  }
-  const key = `${slug || ""} ${title || ""}`.toLowerCase();
-  if (key.includes("kollatunez")) return "https://kollatunez.com/";
-  if (key.includes("followpoint")) return "https://followpoint.site/";
-  if (key.includes("nogadata")) return "https://nogadata.vercel.app/";
-  if (key.includes("techfasta")) return "https://techfasta.com/";
-  return undefined;
-}
+const PEEK_TAB_HEIGHT = 40;
+const READ_FRACTION = 0.48; // First 48% of each project's beat scrolls & reveals ALL details cleanly
+const LAST_CARD_WEIGHT = 0.56; // Final project gets its own reveal scroll before exiting Work
 
-function splitProjectTitleIntoLines(title: string): string[] {
-  const mainTitle = title.split(/[—–]/)[0].trim();
-  const words = mainTitle.split(/\s+/).filter(Boolean);
-  if (words.length <= 1) return [mainTitle];
-  if (words.length === 2) return [words[0], words[1]];
-  if (words.length === 3) return [words[0], words.slice(1).join(" ")];
-  const third = Math.ceil(words.length / 3);
-  const line1 = words.slice(0, third).join(" ");
-  const line2 = words.slice(third, third * 2).join(" ");
-  const line3 = words.slice(third * 2).join(" ");
-  return [line1, line2, line3].filter(Boolean);
-}
-
-export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
-  const { activeTheme } = useHeroTheme();
-  const { activeSection, reducedMotion } = useSectionFocus();
-  const [projectIndex, setProjectIndex] = useState(0);
-  const [previewMode, setPreviewMode] = useState<"live" | "details">("live");
-  const [iframeKey, setIframeKey] = useState(0);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-
-  const total = projects.length;
-  const isSectionActive = activeSection === "work";
+/**
+ * Single full-height book page inside the pinned scroll-stacking deck.
+ * - Starts peeking at the bottom edge of the viewport
+ * - When active at y = 0, its inner content first scrolls smoothly upward so 100% of its details,
+ *   "What I Built & Fixed", tech stack, and live preview are revealed ABOVE the peeking tabs
+ * - Only AFTER all details are shown does the next project smoothly glide up to cover it
+ * - Keeps its live /api/preview iframe mounted so scrolling or clicking never reloads
+ */
+function PinnedBookCard({
+  project,
+  index,
+  total,
+  openStartIndex,
+  rowBg,
+  accent,
+  scrollYProgress,
+  stageHeight,
+  isTopmostVisible,
+  onJumpToIndex,
+  onClose,
+}: {
+  project: PortfolioProject;
+  index: number;
+  total: number;
+  openStartIndex: number;
+  rowBg: string;
+  accent: string;
+  scrollYProgress: MotionValue<number>;
+  stageHeight: number;
+  isTopmostVisible: boolean;
+  onJumpToIndex: (targetIdx: number) => void;
+  onClose: () => void;
+}) {
+  const innerMeasureRef = useRef<HTMLDivElement | null>(null);
+  const [innerContentHeight, setInnerContentHeight] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion || !stageRef.current || total === 0) return;
-    const lines = stageRef.current.querySelectorAll("[data-work-line]");
-    const infoBlocks = stageRef.current.querySelectorAll("[data-work-info]");
-    const previewBox = stageRef.current.querySelector("[data-work-preview]");
+    const el = innerMeasureRef.current;
+    if (!el) return;
+    const measure = () => setInnerContentHeight(el.scrollHeight || 0);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
-    if (lines.length > 0) {
-      animate(lines, {
-        translateY: [20, 0],
-        opacity: [0, 1],
-        delay: stagger(65),
-        duration: 500,
-        ease: "outCubic",
-      });
-    }
-    if (infoBlocks.length > 0) {
-      animate(infoBlocks, {
-        translateY: [16, 0],
-        opacity: [0, 1],
-        delay: stagger(75, { start: 80 }),
-        duration: 520,
-        ease: "outCubic",
-      });
-    }
-    if (previewBox) {
-      animate(previewBox, {
-        translateY: [18, 0],
-        opacity: [0, 1],
-        duration: 540,
-        ease: "outCubic",
-      });
-    }
-  }, [projectIndex, reducedMotion, total]);
+  const hasUploadedImage =
+    Boolean(project.imageUrl) &&
+    !project.imageUrl?.startsWith("/images/work-") &&
+    !project.imageUrl?.startsWith("/images/hero-");
 
-  if (total === 0) {
+  const previewProxySrc = project.liveUrl
+    ? `/api/preview?url=${encodeURIComponent(project.liveUrl)}`
+    : undefined;
+
+  const visibleCount = Math.max(1, total - openStartIndex);
+  const stepIndex = index - openStartIndex;
+  const isLast = index === total - 1;
+  const totalUnits = Math.max(
+    LAST_CARD_WEIGHT,
+    (visibleCount - 1) * 1 + LAST_CARD_WEIGHT
+  );
+
+  // Compact bottom peeking stack height so more of the active project is visible immediately
+  const totalPeekingCards = Math.max(0, visibleCount - 1);
+  const maxPeekTotal = Math.min(
+    stageHeight * 0.27,
+    totalPeekingCards * PEEK_TAB_HEIGHT
+  );
+  const effectivePeekStep =
+    totalPeekingCards > 0 ? maxPeekTotal / totalPeekingCards : PEEK_TAB_HEIGHT;
+
+  // Resting Y when waiting at the bottom as a peeking tab
+  const cardsFromBottom = total - index;
+  const restingBottomY = Math.max(
+    110,
+    stageHeight - cardsFromBottom * effectivePeekStep
+  );
+
+  // Height occupied by cards still peeking below THIS card while THIS card is active
+  const remainingBelowThisCard = Math.max(0, total - 1 - index);
+  const bottomCoveredByTabs = remainingBelowThisCard * effectivePeekStep;
+  const unobstructedHeight = Math.max(
+    260,
+    stageHeight - bottomCoveredByTabs - 20
+  );
+  // How many px of THIS card's content must scroll up so the user sees every line & stack item cleanly
+  const contentOverflowPx = Math.max(0, innerContentHeight - unobstructedHeight);
+
+  // 1) Rise phase: this card glides from restingBottomY -> 0 AFTER previous card finished reading
+  const riseStart =
+    stepIndex <= 0 ? 0 : (stepIndex - 1 + READ_FRACTION) / totalUnits;
+  const riseEnd = stepIndex <= 0 ? 0.001 : stepIndex / totalUnits;
+
+  const y = useTransform(
+    scrollYProgress,
+    stepIndex <= 0 ? [0, 1] : [0, riseStart, riseEnd, 1],
+    stepIndex <= 0 ? [0, 0] : [restingBottomY, restingBottomY, 0, 0]
+  );
+
+  // 2) Inner read-reveal scroll phase: scrolls THIS card's content smoothly from 0 -> -contentOverflowPx
+  const readStart = stepIndex / totalUnits;
+  const readEnd = Math.min(
+    1,
+    (stepIndex + (isLast ? LAST_CARD_WEIGHT * 0.92 : READ_FRACTION * 0.96)) /
+      totalUnits
+  );
+
+  const contentScrollY = useTransform(
+    scrollYProgress,
+    contentOverflowPx > 0 ? [0, readStart, readEnd, 1] : [0, 1],
+    contentOverflowPx > 0
+      ? [0, 0, -contentOverflowPx, -contentOverflowPx]
+      : [0, 0]
+  );
+
+  // 3) Gentle depth tuck once the NEXT card rises to cover this one
+  const nextRiseStart = (stepIndex + READ_FRACTION) / totalUnits;
+  const nextRiseEnd = Math.min(1, (stepIndex + 1) / totalUnits);
+  const scale = useTransform(
+    scrollYProgress,
+    isLast ? [0, 1] : [0, nextRiseStart, nextRiseEnd, 1],
+    isLast ? [1, 1] : [1, 1, 0.972, 0.972]
+  );
+
+  // Crossfade between compact peeking bar & full 2-column content smoothly as card rises
+  const contentOpacity = useTransform(
+    scrollYProgress,
+    stepIndex <= 0
+      ? [0, 1]
+      : [riseStart, riseStart + (riseEnd - riseStart) * 0.45, riseEnd],
+    stepIndex <= 0 ? [1, 1] : [0, 0.3, 1]
+  );
+  const tabOpacity = useTransform(
+    scrollYProgress,
+    stepIndex <= 0
+      ? [0, 1]
+      : [riseStart, riseStart + (riseEnd - riseStart) * 0.35],
+    stepIndex <= 0 ? [0, 0] : [1, 0]
+  );
+
+  if (index < openStartIndex) {
     return null;
   }
 
-  const safeIdx = projectIndex % total;
-  const project = normalizePortfolioProject(projects[safeIdx]);
-  const fallbackImage =
-    DEFAULT_PROJECT_IMAGES[safeIdx % DEFAULT_PROJECT_IMAGES.length];
-  const imageUrl = project.imageUrl || fallbackImage;
-  const liveUrl = normalizeLiveUrl(project.liveUrl, project.slug, project.title);
-  const repoUrl = normalizeLiveUrl(project.repoUrl);
-  const titleLines = splitProjectTitleIntoLines(project.title);
-
-  // Use the Hero color theme if the user cycled Hero colors; otherwise use the project's own color theme
-  const projColor = getProjectColorTheme(
-    project.themeColor,
-    project.slug,
-    safeIdx
-  );
-  const isDefaultIvory = activeTheme.id === "editorial-ivory";
-
-  const sectionBg = isDefaultIvory ? projColor.lightBg : activeTheme.bg;
-  const accentHex = isDefaultIvory ? projColor.accentHex : activeTheme.ringArc;
-  const headingColor = isDefaultIvory ? projColor.textHex : activeTheme.heading;
-  const bodyColor = isDefaultIvory ? projColor.textHex : activeTheme.body;
-  const gridBorder = isDefaultIvory
-    ? projColor.borderHex
-    : activeTheme.cardBorder;
-  const badgeBg = isDefaultIvory
-    ? projColor.badgeBg
-    : activeTheme.subtleBadgeBg;
-  const buttonBg = isDefaultIvory
-    ? projColor.accentHex
-    : activeTheme.accentBtnBg;
-  const buttonText = isDefaultIvory ? "#FFFFFF" : activeTheme.accentBtnText;
-
-  const handlePrev = () => {
-    setProjectIndex((prev) => (prev - 1 + total) % total);
-  };
-
-  const handleNext = () => {
-    setProjectIndex((prev) => (prev + 1) % total);
-  };
-
   return (
-    <section
-      id="work"
-      data-section-id="work"
+    <motion.article
       style={{
-        backgroundColor: sectionBg,
-        color: headingColor,
+        y,
+        scale,
+        zIndex: index + 10,
+        backgroundColor: rowBg,
+        borderTopColor: "#141210",
+        transformOrigin: "50% 0%",
       }}
-      className="relative flex min-h-[calc(100dvh-3.5rem)] w-full flex-col justify-between border-t border-border/60 py-10 transition-colors duration-500 ease-out select-none sm:py-12 md:h-[calc(100dvh-5rem)] md:min-h-[560px] md:snap-start md:snap-always md:overflow-hidden"
+      className="absolute inset-0 flex w-full flex-col overflow-hidden rounded-t-[28px] border-t border-x-0 border-b-0 shadow-[0_-16px_42px_rgba(20,18,16,0.16)] will-change-transform sm:rounded-t-[38px]"
     >
-      {/* Top active accent bar */}
-      <div
-        data-section-accent-bar
-        style={{ backgroundColor: accentHex }}
-        className={cn(
-          "pointer-events-none absolute top-0 left-0 h-[3px] w-full origin-left transition-all duration-500",
-          isSectionActive ? "opacity-100" : "opacity-25"
-        )}
-      />
-
-      {/* 6-column vertical architectural hairline grid (line behind the left text between Col 1 & Col 2 removed) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 mx-auto grid w-full grid-cols-6 px-[5.2%]"
-      >
-        <div style={{ borderColor: gridBorder }} className="border-l" />
-        <div style={{ borderColor: gridBorder }} className="border-r" />
-        <div style={{ borderColor: gridBorder }} className="border-r" />
-        <div style={{ borderColor: gridBorder }} className="border-r" />
-        <div style={{ borderColor: gridBorder }} className="border-r" />
-        <div style={{ borderColor: gridBorder }} className="border-r" />
-      </div>
-
-      {/* Top Section Header aligned to grid: "Selected projects" with transparent uncolored icon on left + Rotating Project Names on right */}
-      <div className="relative z-20 mx-auto flex w-full flex-wrap items-center justify-between gap-4 px-[5.2%]">
-        <div
-          style={{ color: headingColor }}
-          className="inline-flex items-center gap-2.5"
+      {/* Peeking Bottom Tab Strip (visible & clickable while waiting at the bottom) */}
+      {stepIndex > 0 && (
+        <motion.button
+          type="button"
+          onClick={() => onJumpToIndex(index)}
+          style={{ opacity: tabOpacity, height: `${Math.max(34, effectivePeekStep)}px` }}
+          className={cn(
+            "absolute inset-x-0 top-0 z-30 flex w-full cursor-pointer items-center justify-between px-6 text-left focus:outline-none sm:px-10 lg:px-14",
+            isTopmostVisible && "pointer-events-none"
+          )}
         >
-          <ProjectLineIcon className="size-5 shrink-0 opacity-85 sm:size-6 lg:size-7" />
-          <span className="font-sans text-[21px] font-light tracking-[-0.015em] transition-colors duration-300 sm:text-[23px] lg:text-[25px]">
-            Selected projects
+          <span className="truncate text-sm font-semibold tracking-[-0.025em] text-[#141210] sm:text-base">
+            {project.title}
           </span>
-          <span
-            style={{ color: bodyColor }}
-            className="ml-1 font-mono text-[13px] font-light opacity-70"
-          >
-            {String(safeIdx + 1).padStart(2, "0")} /{" "}
-            {String(total).padStart(2, "0")}
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#141210] text-white sm:size-7">
+            <ChevronRight
+              style={{ animationDelay: `${index * 0.25}s` }}
+              className="animate-icon-nudge size-3.5"
+            />
           </span>
-        </div>
+        </motion.button>
+      )}
 
-        {/* Rotating project selector links: 10px from grid line, +2px font size, thin font-light, right-end item fading/disappearing */}
-        <div
-          data-allow-inner-scroll
-          onWheel={(e) => {
-            if (Math.abs(e.deltaY) > 8 || Math.abs(e.deltaX) > 8) {
-              e.stopPropagation();
-              if (e.deltaY > 0 || e.deltaX > 0) {
-                handleNext();
-              } else {
-                handlePrev();
-              }
-            }
-          }}
-          className="flex flex-wrap items-center gap-4 px-[10px] sm:gap-6 lg:mr-[10px] lg:gap-8"
-        >
-          {Array.from({ length: Math.min(total, 4) }, (_, offset) => {
-            const idx = (safeIdx + offset) % total;
-            const item = normalizePortfolioProject(projects[idx]);
-            const isLeftEnd = offset === 0;
-            const visibleCount = Math.min(total, 4);
-            const isRightEnd = offset === visibleCount - 1 && visibleCount > 1;
-            const shortLabel = item.title.split(/[—–-]/)[0].trim();
-
-            return (
-              <button
-                key={`${item._id || item.slug}-${offset}`}
-                type="button"
-                onClick={() => setProjectIndex(idx)}
-                style={{
-                  color: isLeftEnd ? accentHex : bodyColor,
-                }}
-                className={cn(
-                  "cursor-pointer py-1 font-mono text-[15px] font-light tracking-[-0.01em] transition-all duration-300 sm:text-[16px] lg:text-[17px]",
-                  isLeftEnd
-                    ? "underline decoration-1 underline-offset-8 opacity-100"
-                    : isRightEnd
-                      ? "opacity-45 [mask-image:linear-gradient(to_right,black_15%,transparent_98%)] hover:opacity-90 hover:[mask-image:none]"
-                      : offset === 1
-                        ? "opacity-80 hover:opacity-100"
-                        : "opacity-65 hover:opacity-100"
-                )}
-              >
-                <span>{shortLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Main Two-Column Editorial Stage aligned to the 6 vertical grid lines (One Project on Screen) */}
-      <div
-        ref={stageRef}
-        className="relative z-20 my-auto mx-auto grid w-full grid-cols-1 items-center gap-8 px-[5.2%] py-4 lg:grid-cols-6 lg:gap-10 lg:py-6"
+      {/* Full Opened 2-Column Project Showcase — scrolls smoothly upward during its Read Beat before next card rises! */}
+      <motion.div
+        style={{ opacity: contentOpacity }}
+        className="relative flex-1 overflow-hidden"
       >
-        {/* Columns 1-2 (Left Column): Starts directly under "Selected projects" where the text started */}
-        <div className="flex max-w-[460px] flex-col justify-between sm:pl-[34px] lg:col-span-2 lg:pl-[38px] lg:pr-6 xl:pr-8">
-          <div>
-            {/* Clean 3-line Title (+2px larger, thin font-light) */}
-            <h2
-              style={{ color: headingColor }}
-              className="font-sans text-[37px] leading-[1.08] font-light tracking-[-0.03em] sm:text-[45px] lg:text-[48px] xl:text-[54px]"
-            >
-              {titleLines.map((line, i) => (
-                <span
-                  key={`${project.slug}-line-${i}`}
-                  data-work-line
-                  style={{
-                    color: i === 0 ? accentHex : headingColor,
-                  }}
-                  className="block font-light transition-colors duration-500"
-                >
-                  {line}
-                </span>
-              ))}
-            </h2>
-
-            {/* Category & Year/Status Meta Labels */}
-            <div
-              data-work-info
-              className="mt-3.5 flex flex-wrap items-center gap-3 font-mono text-[11.5px] font-light tracking-[0.14em] uppercase sm:mt-4 sm:gap-4 sm:text-[12px]"
-            >
-              <span
-                style={{
-                  backgroundColor: badgeBg,
-                  color: headingColor,
-                }}
-                className="rounded-md px-2.5 py-0.5 font-light transition-colors duration-300"
-              >
-                {project.category}
-              </span>
-              <span style={{ color: bodyColor }} className="font-light opacity-85">
-                {project.year} · {project.status}
-              </span>
-            </div>
-
-            {/* About the Project (Short, simple summary, +2px larger, thin font-light) */}
-            <div data-work-info className="mt-3.5 sm:mt-4">
-              <p
-                style={{ color: headingColor }}
-                className="font-sans text-[16px] leading-[1.6] font-light sm:text-[16.5px]"
-              >
-                {project.summary}
-              </p>
-            </div>
-
-            {/* Tech Stack Pills */}
-            {project.stack && project.stack.length > 0 && (
-              <div
-                data-work-info
-                className="mt-3 flex flex-wrap gap-1.5 sm:mt-3.5"
-              >
-                {project.stack.slice(0, 6).map((tech) => (
-                  <span
-                    key={tech}
-                    style={{
-                      backgroundColor: badgeBg,
-                      color: headingColor,
-                      borderColor: gridBorder,
-                    }}
-                    className="rounded-md border px-2 py-0.5 font-mono text-[11.5px] font-light"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
+        <motion.div
+          ref={innerMeasureRef}
+          style={{ y: contentScrollY }}
+          className="flex flex-col px-6 pt-5 pb-10 will-change-transform sm:px-10 sm:pt-7 sm:pb-12 lg:px-14 lg:pt-8"
+        >
+          {/* Top-right Controls: Liquid Stretching Visit Live Site + Animated Close 'X' */}
+          <div className="mb-4 flex shrink-0 items-center justify-end gap-3">
+            {project.liveUrl && (
+              <LiquidSlideButton
+                href={project.liveUrl}
+                size="sm"
+                iconVariant="arrow-up-right"
+                label="Visit Live Site"
+                accentColor="#141210"
+                accentTextColor="#F7F3E8"
+              />
             )}
 
-            {/* Live Link Button & Repo Link */}
-            <div
-              data-work-info
-              className="mt-4 flex flex-wrap items-center gap-3 sm:mt-5"
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${project.title}`}
+              title="Close project"
+              style={{ backgroundColor: accent }}
+              className="flex size-10 cursor-pointer items-center justify-center rounded-full text-white transition-transform duration-200 hover:scale-105 sm:size-11"
             >
-              {liveUrl ? (
-                <a
-                  href={liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    backgroundColor: buttonBg,
-                    color: buttonText,
-                  }}
-                  className="group inline-flex h-10 items-center justify-center gap-2 rounded-lg px-5 font-mono text-[13px] font-light shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 sm:h-10 sm:px-6"
-                >
-                  <Globe className="size-3.5" />
-                  <span>View live project</span>
-                  <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              ) : (
-                <span
-                  style={{
-                    backgroundColor: badgeBg,
-                    color: headingColor,
-                    borderColor: gridBorder,
-                  }}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-5 font-mono text-[13px] font-light opacity-80"
-                >
-                  <span>Add live URL in Admin to enable live web view</span>
-                </span>
-              )}
-
-              {repoUrl && (
-                <a
-                  href={repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    borderColor: gridBorder,
-                    color: headingColor,
-                  }}
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border px-4 font-mono text-[13px] font-light transition-opacity hover:opacity-75"
-                >
-                  <span>Source</span>
-                  <ExternalLink className="size-3" />
-                </a>
-              )}
-            </div>
+              <X className="animate-icon-pop size-5" />
+            </button>
           </div>
-        </div>
 
-        {/* Columns 3-6 (Right 4 Columns): Wide Scrollable Live Website Viewport with plenty of space */}
-        <div
-          data-work-preview
-          data-allow-inner-scroll
-          className="flex flex-col lg:col-span-4 lg:pl-4 xl:pl-8 lg:pr-6"
-        >
-          <div
-            style={{
-              borderColor: gridBorder,
-              backgroundColor: activeTheme.isDark
-                ? "rgba(15, 18, 24, 0.9)"
-                : "#FFFFFF",
-            }}
-            className="flex h-[46dvh] min-h-[320px] max-h-[590px] w-full flex-col overflow-hidden rounded-[3px] border shadow-md sm:h-[60dvh]"
-          >
-            {/* Scrollable Body: Live Website Iframe (when liveUrl exists) OR Scrollable Project Showcase */}
-            {liveUrl && previewMode === "live" ? (
-              <div
-                data-allow-inner-scroll
-                className="relative flex-1 w-full overflow-auto bg-white"
-              >
-                <iframe
-                  key={`${project.slug}-${liveUrl}-${iframeKey}`}
-                  src={`/api/preview?url=${encodeURIComponent(liveUrl)}`}
-                  title={`${project.title} Live Website`}
-                  className="size-full border-0 bg-white"
-                  loading="eager"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-            ) : (
-              <div
-                data-allow-inner-scroll
-                style={{
-                  backgroundColor: activeTheme.isDark ? "#14171F" : "#FFFFFF",
-                  color: activeTheme.isDark ? "#F8F8F6" : "#111827",
-                }}
-                className="flex-1 overflow-y-auto p-4 sm:p-5"
-              >
-                {/* Project Cover Image */}
-                <div className="overflow-hidden rounded-lg border border-black/10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={imageUrl}
-                    alt={project.title}
-                    className="aspect-[16/9] w-full object-cover"
-                  />
-                </div>
+          {/* Balanced 2-Column Content */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+            {/* LEFT HALF */}
+            <div className="flex flex-col justify-between gap-6 lg:col-span-6">
+              <div className="inline-flex w-full max-w-full flex-col sm:w-fit sm:min-w-[min(100%,26rem)]">
+                <h3 className="text-4xl leading-[0.98] font-bold tracking-[-0.045em] text-[#141210] sm:text-5xl lg:text-[4rem] xl:text-[4.5rem]">
+                  {project.title}
+                </h3>
 
-                {/* Scrollable Case Study Content Inside the Project Window */}
-                <div className="mt-4 space-y-3 text-left">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase opacity-60">
-                      Scroll inside window to inspect project
-                    </span>
-                    {liveUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewMode("live")}
-                        style={{ color: accentHex }}
-                        className="cursor-pointer font-mono text-[10.5px] underline"
-                      >
-                        Switch to Live Website
-                      </button>
-                    )}
-                  </div>
-
-                  <h3 className="font-sans text-sm font-semibold sm:text-base">
-                    {project.title}
-                  </h3>
-                  <p className="font-sans text-xs leading-relaxed opacity-85">
+                <div className="mt-4 flex w-full flex-col gap-3 sm:w-0 sm:min-w-full">
+                  <p className="text-base leading-snug font-semibold text-[#181512] sm:text-lg lg:text-xl">
                     {project.subtitle}
                   </p>
+                  <p className="text-sm leading-relaxed text-[#35302A] sm:text-[15px]">
+                    {project.summary}
+                  </p>
 
-                  {project.problem && (
-                    <div className="rounded-lg bg-black/[0.03] p-3 dark:bg-white/[0.04]">
-                      <p className="font-mono text-[10px] uppercase opacity-60">
-                        Problem
-                      </p>
-                      <p className="mt-1 font-sans text-xs leading-relaxed">
-                        {project.problem}
-                      </p>
-                    </div>
-                  )}
-
-                  {project.architecture && (
-                    <div className="rounded-lg bg-black/[0.03] p-3 dark:bg-white/[0.04]">
-                      <p className="font-mono text-[10px] uppercase opacity-60">
-                        Architecture
-                      </p>
-                      <p className="mt-1 font-sans text-xs leading-relaxed">
-                        {project.architecture}
-                      </p>
-                    </div>
-                  )}
-
-                  {project.outcome && (
-                    <div className="rounded-lg bg-black/[0.03] p-3 dark:bg-white/[0.04]">
-                      <p className="font-mono text-[10px] uppercase opacity-60">
-                        Outcome
-                      </p>
-                      <p className="mt-1 font-sans text-xs leading-relaxed">
-                        {project.outcome}
-                      </p>
-                    </div>
-                  )}
-
+                  {/* Plain-English "What I Built & Fixed" */}
                   {project.metrics && project.metrics.length > 0 && (
-                    <div className="rounded-lg bg-black/[0.03] p-3 dark:bg-white/[0.04]">
-                      <p className="font-mono text-[10px] uppercase opacity-60">
-                        Key Metrics
-                      </p>
-                      <ul className="mt-1.5 space-y-1 font-mono text-[11px]">
-                        {project.metrics.map((m) => (
-                          <li key={m} className="flex items-start gap-2">
-                            <span
-                              style={{ backgroundColor: accentHex }}
-                              className="mt-1.5 size-1.5 shrink-0 rounded-full"
+                    <div className="mt-2 flex flex-col gap-2">
+                      <span
+                        style={{ color: accent }}
+                        className="font-mono text-xs font-bold tracking-wider uppercase"
+                      >
+                        What I Built &amp; Fixed
+                      </span>
+                      <ul className="flex flex-col gap-2">
+                        {project.metrics.slice(0, 3).map((item, mIdx) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2.5 text-sm leading-relaxed font-medium text-[#1F1B17] sm:text-base lg:text-[1.03rem]"
+                          >
+                            <Check
+                              className="animate-icon-pop mt-1 size-4.5 shrink-0"
+                              style={{
+                                color: accent,
+                                animationDelay: `${mIdx * 0.35}s`,
+                              }}
                             />
-                            <span>{m}</span>
+                            <span>{item}</span>
                           </li>
                         ))}
                       </ul>
@@ -511,70 +304,300 @@ export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
                   )}
                 </div>
               </div>
-            )}
+
+              {/* Clean Stack Items (NO dots, NO background, 3–4 columns) */}
+              <div className="grid w-full grid-cols-3 gap-x-5 gap-y-2.5 border-t border-[#141210]/18 pt-4 sm:grid-cols-4">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="truncate text-sm font-semibold tracking-[-0.015em] text-[#141210] sm:text-base lg:text-[1.05rem]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* RIGHT HALF: Persistent Preloaded Live Preview */}
+            <div className="flex flex-col lg:col-span-6">
+              <div className="relative aspect-[16/10] max-h-[410px] w-full overflow-hidden rounded-2xl border border-[#141210]/20 bg-[#141210] shadow-xl">
+                {hasUploadedImage ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={project.imageUrl}
+                    alt={project.title}
+                    className="size-full object-cover object-top"
+                  />
+                ) : previewProxySrc ? (
+                  <iframe
+                    src={previewProxySrc}
+                    title={`${project.title} live preview`}
+                    className="size-full border-0 bg-white"
+                    loading="eager"
+                  />
+                ) : null}
+              </div>
+            </div>
           </div>
-        </div>
+        </motion.div>
+      </motion.div>
+    </motion.article>
+  );
+}
+
+/**
+ * Scroll-driven pinned showcase stage when a project is opened.
+ * Each project first scrolls its own full details cleanly into view BEFORE the next project glides
+ * up from the bottom to cover it:
+ * KollaTunez -> Followpoint -> TechFasta -> NogaData JSAP -> The Bridge -> Workason.
+ */
+function OpenScrollBookDeck({
+  projects,
+  openStartIndex,
+  accent,
+  onClose,
+}: {
+  projects: PortfolioProject[];
+  openStartIndex: number;
+  accent: string;
+  onClose: () => void;
+}) {
+  const runwayRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageHeight, setStageHeight] = useState(720);
+  const [activeBeatIdx, setActiveBeatIdx] = useState(openStartIndex);
+
+  const visibleCount = Math.max(1, projects.length - openStartIndex);
+  const totalUnits = Math.max(
+    LAST_CARD_WEIGHT,
+    (visibleCount - 1) * 1 + LAST_CARD_WEIGHT
+  );
+  // Generous silky scroll runway (~135svh per project: reveal full details, then cover smoothly)
+  const runwayHeightVh = Math.round(100 + totalUnits * 135);
+
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ["start start", "end end"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 82,
+    damping: 26,
+    mass: 0.55,
+  });
+
+  useMotionValueEvent(smoothProgress, "change", (val) => {
+    const unitPos = val * totalUnits;
+    const step = Math.floor(unitPos + 0.12);
+    setActiveBeatIdx(Math.min(projects.length - 1, openStartIndex + step));
+  });
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => setStageHeight(el.clientHeight || 720);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Scroll cleanly to the top of the runway when first opened
+  useEffect(() => {
+    const el = runwayRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 68;
+    smoothScrollToY(Math.max(0, top), 750);
+  }, [openStartIndex]);
+
+  const handleJumpToIndex = (targetIdx: number) => {
+    const el = runwayRef.current;
+    if (!el) return;
+    const step = Math.max(0, targetIdx - openStartIndex);
+    const ratio = Math.min(1, step / totalUnits);
+    const startY = el.getBoundingClientRect().top + window.scrollY;
+    const scrollableDistance = Math.max(
+      0,
+      el.offsetHeight - window.innerHeight
+    );
+    smoothScrollToY(startY + ratio * scrollableDistance, 950);
+  };
+
+  return (
+    <div
+      ref={runwayRef}
+      style={{ height: `${runwayHeightVh}svh` }}
+      className="relative w-full"
+    >
+      <div
+        ref={stageRef}
+        className="sticky top-[68px] h-[calc(100svh-68px)] w-full overflow-hidden"
+      >
+        {projects.map((project, index) => {
+          const rowId = project._id || project.slug;
+          const rowBg = WORK_ROW_TONES[index % WORK_ROW_TONES.length];
+
+          return (
+            <PinnedBookCard
+              key={rowId}
+              project={project}
+              index={index}
+              total={projects.length}
+              openStartIndex={openStartIndex}
+              rowBg={rowBg}
+              accent={accent}
+              scrollYProgress={smoothProgress}
+              stageHeight={stageHeight}
+              isTopmostVisible={activeBeatIdx >= index}
+              onJumpToIndex={handleJumpToIndex}
+              onClose={onClose}
+            />
+          );
+        })}
       </div>
+    </div>
+  );
+}
 
-      {/* Bottom Row: Left "<  >" Navigation Arrows & Right Project Links */}
-      <div className="relative z-20 mx-auto grid w-full grid-cols-2 items-center px-[5.2%] lg:grid-cols-6">
-        {/* Left "<  >" Arrows aligned with the Left Heading under "Selected projects" */}
-        <div className="flex items-center gap-4 sm:pl-[34px] lg:col-span-2 lg:pl-[38px]">
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Previous project"
-            style={{
-              backgroundColor: badgeBg,
-              borderColor: gridBorder,
-              color: headingColor,
-            }}
-            className="group flex size-8 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 hover:-translate-x-0.5 hover:scale-105 sm:size-9"
-          >
-            <ChevronLeft className="size-4 stroke-[1.5] transition-transform group-hover:-translate-x-0.5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next project"
-            style={{
-              backgroundColor: badgeBg,
-              borderColor: gridBorder,
-              color: headingColor,
-            }}
-            className="group flex size-8 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 hover:translate-x-0.5 hover:scale-105 sm:size-9"
-          >
-            <ChevronRight className="size-4 stroke-[1.5] transition-transform group-hover:translate-x-0.5" />
-          </button>
-        </div>
+export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
+  const { activeTheme } = useHeroTheme();
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [openStartIndex, setOpenStartIndex] = useState<number | null>(null);
 
-        {/* Right Links aligned with the Right 4 Grid Columns */}
-        <div
-          style={{ color: headingColor }}
-          className="flex items-center justify-end gap-8 font-mono text-[10.5px] font-normal sm:gap-14 sm:text-[11.5px] lg:col-span-4 lg:pr-6"
-        >
-          {liveUrl && (
-            <a
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 transition-opacity hover:opacity-65"
-            >
-              <span>Open Live</span>
-              <ArrowUpRight className="size-3.5" />
-            </a>
+  const hasOpenCard = openStartIndex !== null;
+
+  const normalizedProjects = useMemo(
+    () => projects.map(normalizePortfolioProject),
+    [projects]
+  );
+
+  return (
+    <section
+      id="work"
+      data-section-id="work"
+      className="relative w-full overflow-x-clip bg-[#F7F3E8] pb-0 text-[#141210]"
+    >
+      {/* Full-Width Butter-Cream Editorial Header (Download CV & GitHub live solely in Navbar) */}
+      <div
+        className={cn(
+          "flex w-full flex-col justify-between gap-4 px-6 transition-all duration-300 sm:px-10 lg:px-14",
+          hasOpenCard
+            ? "pt-10 pb-6 sm:pt-12 sm:pb-7"
+            : "pt-16 pb-12 sm:pt-22 sm:pb-16"
+        )}
+      >
+        <div className="flex max-w-4xl flex-col gap-3">
+          <h2
+            className={cn(
+              "leading-[1.06] font-medium tracking-[-0.035em] text-[#141210] transition-all duration-300",
+              hasOpenCard
+                ? "text-xl sm:text-2xl lg:text-3xl"
+                : "text-3xl sm:text-5xl lg:text-[3.5rem]"
+            )}
+          >
+            Real platforms engineered from schema to{" "}
+            <span style={{ color: activeTheme.accent }}>live production.</span>
+          </h2>
+          {!hasOpenCard && (
+            <p className="max-w-xl text-sm leading-relaxed text-[#57524A] sm:text-base">
+              Selected work and production engineering shipped end-to-end across
+              booking systems, CRM workflows, enterprise portals, and high-speed
+              web apps.
+            </p>
           )}
-          <a
-            href={DEVELOPER_PROFILE.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 transition-opacity hover:opacity-65"
-          >
-            <span>GitHub</span>
-            <ArrowUpRight className="size-3.5" />
-          </a>
         </div>
       </div>
+
+      {/* CLOSED 6-CARD BOOK STACK vs OPEN PINNED SCROLL-STACKING DECK */}
+      {hasOpenCard ? (
+        <OpenScrollBookDeck
+          projects={normalizedProjects}
+          openStartIndex={openStartIndex}
+          accent={activeTheme.accent}
+          onClose={() => setOpenStartIndex(null)}
+        />
+      ) : (
+        <div className="flex w-full flex-col">
+          {normalizedProjects.map((project, index) => {
+            const rowId = project._id || project.slug;
+            const isHovered = hoveredId === rowId;
+            const isLastRow = index === normalizedProjects.length - 1;
+            const rowBg = WORK_ROW_TONES[index % WORK_ROW_TONES.length];
+
+            return (
+              <motion.article
+                key={rowId}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                whileHover={{
+                  y: -7,
+                  transition: { type: "spring", stiffness: 300, damping: 25 },
+                }}
+                transition={{
+                  opacity: { duration: 0.45, delay: index * 0.05 },
+                  y: {
+                    duration: 0.52,
+                    delay: index * 0.05,
+                    ease: [0.22, 1, 0.36, 1],
+                  },
+                }}
+                onMouseEnter={() => setHoveredId(rowId)}
+                onMouseLeave={() => setHoveredId(null)}
+                style={{
+                  backgroundColor: rowBg,
+                  zIndex: index + 1,
+                  borderTopColor: "#141210",
+                }}
+                className={cn(
+                  "group relative w-full overflow-hidden rounded-t-[28px] border-t border-x-0 border-b-0 shadow-[0_-10px_28px_rgba(20,18,16,0.08)] sm:rounded-t-[38px]",
+                  index > 0 && "-mt-7 sm:-mt-9"
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenStartIndex(index)}
+                  aria-expanded={false}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center justify-between gap-6 px-6 text-left transition-all duration-300 focus:outline-none sm:px-10 lg:px-14",
+                    isLastRow
+                      ? "pt-9 pb-20 sm:pt-11 sm:pb-24"
+                      : "pt-9 pb-16 sm:pt-11 sm:pb-20"
+                  )}
+                >
+                  <motion.h3
+                    animate={{ x: isHovered ? 8 : 0 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 320,
+                      damping: 26,
+                    }}
+                    className="text-3xl leading-none font-semibold tracking-[-0.035em] text-[#141210] sm:text-5xl lg:text-[3.5rem]"
+                  >
+                    {project.title}
+                  </motion.h3>
+
+                  <motion.span
+                    animate={{
+                      x: isHovered ? 4 : 0,
+                      backgroundColor: isHovered
+                        ? activeTheme.accent
+                        : "#141210",
+                    }}
+                    transition={{ duration: 0.25 }}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-all duration-300 sm:size-13"
+                  >
+                    <ChevronRight
+                      style={{ animationDelay: `${index * 0.28}s` }}
+                      className="animate-icon-nudge size-5 sm:size-6"
+                    />
+                  </motion.span>
+                </button>
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
