@@ -233,8 +233,19 @@ function PinnedBookCard({
           style={{ y: contentScrollY }}
           className="flex flex-col px-6 pt-5 pb-10 will-change-transform sm:px-10 sm:pt-7 sm:pb-12 lg:px-14 lg:pt-8"
         >
-          {/* Top-right Controls: Liquid Stretching Visit Live Site + Animated Close 'X' */}
-          <div className="mb-4 flex shrink-0 items-center justify-end gap-3">
+          {/* Top Controls: on small screen Visit Live Site sits cleanly on the RIGHT (X on left); on desktop Visit Live Site + X on right */}
+          <div className="mb-4 flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${project.title}`}
+              title="Close project"
+              style={{ backgroundColor: accent }}
+              className="order-first flex size-10 cursor-pointer items-center justify-center rounded-full text-white transition-transform duration-200 hover:scale-105 sm:order-last sm:size-11"
+            >
+              <X className="animate-icon-pop size-5" />
+            </button>
+
             {project.liveUrl && (
               <LiquidSlideButton
                 href={project.liveUrl}
@@ -243,19 +254,9 @@ function PinnedBookCard({
                 label="Visit Live Site"
                 accentColor="#141210"
                 accentTextColor="#F7F3E8"
+                className="ml-auto sm:ml-0"
               />
             )}
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={`Close ${project.title}`}
-              title="Close project"
-              style={{ backgroundColor: accent }}
-              className="flex size-10 cursor-pointer items-center justify-center rounded-full text-white transition-transform duration-200 hover:scale-105 sm:size-11"
-            >
-              <X className="animate-icon-pop size-5" />
-            </button>
           </div>
 
           {/* Balanced 2-Column Content */}
@@ -333,7 +334,7 @@ function PinnedBookCard({
                   <iframe
                     src={previewProxySrc}
                     title={`${project.title} live preview`}
-                    className="size-full border-0 bg-white"
+                    className="pointer-events-none size-full border-0 bg-white md:pointer-events-auto"
                     loading="eager"
                   />
                 ) : null}
