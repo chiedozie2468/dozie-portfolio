@@ -179,10 +179,10 @@ export function HeroSection({
           {/* Foreground Content (no z-index on wrapper so Role stays z-[8] behind mobile portrait while Bio/CTAs/Name stay z-20 in front!) */}
           <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end pr-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[7px] md:justify-between md:px-8 md:pb-5">
             <div className="flex flex-1 flex-col justify-end md:flex-row md:items-center md:justify-between md:gap-8 md:pb-20">
-              {/* LEFT: Role Headline + Stack Line — 27px above "Hi, I'm Chiedozie..." on mobile (behind portrait at z-[8]); original desktop left at md:z-20 */}
+              {/* LEFT: Role Headline + Stack Line — 34px above "Hi, I'm Chiedozie..." on mobile (behind portrait at z-[8]); original desktop left at md:z-20 */}
               <motion.div
                 style={{ y: sideY, opacity: sideOpacity }}
-                className="pointer-events-none relative z-[8] mb-[27px] flex flex-col items-start gap-2.5 md:z-20 md:mb-0 md:max-w-xs md:gap-4 lg:max-w-sm"
+                className="pointer-events-none relative z-[8] mb-[34px] flex flex-col items-start gap-2.5 md:z-20 md:mb-0 md:max-w-xs md:gap-4 lg:max-w-sm"
               >
                 <h2
                   style={{ color: activeTheme.heading }}
