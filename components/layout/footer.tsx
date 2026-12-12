@@ -66,36 +66,62 @@ export function FooterContent() {
           className="pointer-events-none absolute inset-0"
         />
 
-        {/* Top Row: Left vertical nav links · Right social icons + contact details */}
-        <div className="relative z-10 flex flex-col justify-between gap-10 px-7 pt-10 pb-8 sm:flex-row sm:items-start sm:px-12 sm:pt-14 sm:pb-12">
-          {/* Left vertical navigation */}
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-col items-start gap-2.5"
-          >
-            {footerNavLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                onClick={(e) => {
-                  setActiveSection(link.sectionId);
-                  if (window.location.pathname === "/") {
-                    e.preventDefault();
-                    smoothScrollToSection(link.sectionId, 68, 1150);
-                    window.history.replaceState(null, "", "/");
-                  }
-                }}
-                style={{ color: activeTheme.heading }}
-                className="text-base font-normal tracking-[-0.01em] opacity-90 transition-opacity hover:opacity-100 sm:text-lg"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+        {/* Top Area:
+            - Small screens (< sm): Home/Work/About/Stack/Contact on LEFT, BIG social icons on RIGHT, Email/Phone/Location CENTERED below
+            - Desktop (sm+): Left vertical nav · Right social icons + right-aligned contact details */}
+        <div className="relative z-10 flex flex-col gap-8 px-6 pt-9 pb-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10 sm:px-12 sm:pt-14 sm:pb-12">
+          {/* Row 1 on mobile: Left Nav + Right Big Social Icons */}
+          <div className="flex w-full items-start justify-between gap-6 sm:w-auto">
+            {/* Left vertical navigation */}
+            <nav
+              aria-label="Footer navigation"
+              className="flex flex-col items-start gap-2.5"
+            >
+              {footerNavLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => {
+                    setActiveSection(link.sectionId);
+                    if (window.location.pathname === "/") {
+                      e.preventDefault();
+                      smoothScrollToSection(link.sectionId, 68, 1150);
+                      window.history.replaceState(null, "", "/");
+                    }
+                  }}
+                  style={{ color: activeTheme.heading }}
+                  className="text-base font-normal tracking-[-0.01em] opacity-90 transition-opacity hover:opacity-100 sm:text-lg"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
 
-          {/* Right icons + right-aligned email, phone, location */}
-          <div className="flex flex-col items-start gap-5 sm:items-end">
-            <div className="flex items-center gap-3.5">
+            {/* Mobile-only BIG social icons aligned cleanly on the RIGHT */}
+            <div className="grid grid-cols-2 gap-4 pt-1 sm:hidden">
+              {socialLinks.map(({ href, label, icon: Icon }, idx) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  style={{
+                    color: activeTheme.heading,
+                    animationDelay: `${idx * 0.35}s`,
+                  }}
+                  className="animate-icon-live flex size-12 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] opacity-95 transition-all duration-200 hover:border-[#E86B2C] hover:opacity-100"
+                >
+                  <Icon className="size-6" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Right column on desktop / Centered contact block on mobile */}
+          <div className="flex flex-col items-center gap-5 text-center sm:items-end sm:text-right">
+            {/* Desktop social icons */}
+            <div className="hidden items-center gap-4 sm:flex">
               {socialLinks.map(({ href, label, icon: Icon }, idx) => (
                 <a
                   key={label}
@@ -109,23 +135,23 @@ export function FooterContent() {
                   }}
                   className="animate-icon-live opacity-85 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100"
                 >
-                  <Icon className="size-5" />
+                  <Icon className="size-6" />
                 </a>
               ))}
             </div>
 
-            <div className="flex flex-col items-start gap-1.5 text-sm sm:items-end sm:text-[15px]">
+            <div className="flex flex-col items-center gap-1.5 text-sm sm:items-end sm:text-[15px]">
               <a
                 href={`mailto:${displayEmail}`}
                 style={{ color: activeTheme.heading }}
-                className="opacity-85 transition-opacity hover:opacity-100"
+                className="opacity-90 transition-opacity hover:opacity-100"
               >
                 E-mail: {displayEmail}
               </a>
               <a
                 href={`tel:${displayPhone}`}
                 style={{ color: activeTheme.heading }}
-                className="opacity-75 transition-opacity hover:opacity-100"
+                className="opacity-80 transition-opacity hover:opacity-100"
               >
                 {displayPhone}
               </a>
