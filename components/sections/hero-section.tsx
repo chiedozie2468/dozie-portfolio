@@ -136,9 +136,9 @@ export function HeroSection({
           </motion.div>
 
           {/* EDITORIAL ROLE LAYER:
-              - On small screens (< md): sits cleanly ~32px above "Hi, I'm Chiedozie..." at z-[8] so ONLY the trailing right letters of single-line "Software Engineer" tuck behind your portrait (z-10)
+              - On small screens (< md): sits cleanly at calc(16svh + 10px) at z-[8] so ONLY the trailing right letters of single-line "Software Engineer" tuck behind your portrait (z-10)
               - On desktop (md+): original clean design at z-20 on the left */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-end pr-3 pb-[292px] pl-[5px] sm:pb-[318px] md:z-20 md:justify-center md:px-8 md:pt-4 md:pb-20">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-start pr-3 pt-[calc(16svh+10px)] pl-[5px] sm:pt-[calc(18svh+10px)] md:z-20 md:justify-center md:px-8 md:pt-4 md:pb-20">
             <motion.div
               style={{ y: sideY, opacity: sideOpacity }}
               className="flex flex-col items-start gap-3 md:max-w-xs md:gap-4 lg:max-w-sm"
