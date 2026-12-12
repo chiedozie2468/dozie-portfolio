@@ -39,7 +39,7 @@ export function Logo() {
       </span>
       <span
         style={{ color: activeTheme.heading }}
-        className="font-sans text-[17px] font-semibold tracking-[-0.02em] transition-colors duration-300 sm:text-[18px]"
+        className="hidden font-sans text-[17px] font-semibold tracking-[-0.02em] transition-colors duration-300 md:inline sm:text-[18px]"
       >
         Chiedozie
       </span>

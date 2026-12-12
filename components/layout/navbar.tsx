@@ -239,26 +239,16 @@ export function Navbar() {
         )}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
-          {/* Left: Brand emblem + mobile menu trigger */}
+          {/* Left: Circular Home Portrait Icon (mobile: avatar only; desktop: avatar + Chiedozie) */}
           <div
             className={cn(
-              "flex items-center gap-3.5 rounded-full transition-all duration-300",
+              "flex items-center rounded-full transition-all duration-300",
               scrolled
-                ? "px-1 py-0.5"
-                : "border border-white/[0.12] bg-[#181513]/80 px-3.5 py-2 shadow-lg shadow-black/25 backdrop-blur-xl"
+                ? "p-0.5 md:px-1 md:py-0.5"
+                : "border border-white/[0.12] bg-[#181513]/80 p-1 shadow-lg shadow-black/25 backdrop-blur-xl md:px-3.5 md:py-2"
             )}
           >
             <Logo />
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={drawerOpen}
-              style={{ color: activeTheme.heading }}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/[0.06] transition-opacity hover:opacity-80 md:hidden"
-            >
-              <Menu className="size-4" />
-            </button>
           </div>
 
           {/* Center: Clean Text-Only Desktop Navigation with Sweet Spring Sliding Switch Pill */}
@@ -346,7 +336,7 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right: ONLY GitHub & Download CV have visible sweet animated icons on the Navbar */}
+          {/* Right: Desktop shows GitHub + Download CV; Mobile shows ONLY Download CV + Menu icon */}
           <div className="flex items-center gap-2">
             <a
               href={DEVELOPER_PROFILE.github}
@@ -357,7 +347,7 @@ export function Navbar() {
                 borderColor: "rgba(255, 255, 255, 0.14)",
               }}
               className={cn(
-                "group inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[15px] font-medium text-[#E5E0D8] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/10 hover:text-white sm:px-4",
+                "group hidden items-center gap-2 rounded-full border px-3.5 py-2 text-[15px] font-medium text-[#E5E0D8] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/10 hover:text-white md:inline-flex sm:px-4",
                 scrolled
                   ? "bg-white/[0.05]"
                   : "bg-[#181513]/85 shadow-lg shadow-black/25 backdrop-blur-xl"
@@ -381,7 +371,7 @@ export function Navbar() {
                   style={{ color: activeTheme.accent }}
                 />
               </motion.span>
-              <span className="hidden sm:inline">GitHub</span>
+              <span>GitHub</span>
             </a>
 
             <button
@@ -393,145 +383,248 @@ export function Navbar() {
                   : "rgba(255, 255, 255, 0.14)",
               }}
               className={cn(
-                "relative inline-flex cursor-pointer items-center gap-2.5 overflow-visible rounded-full border px-4 py-2 text-[15px] font-semibold text-[#F7F5F2] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/10 sm:px-4.5",
+                "relative inline-flex cursor-pointer items-center gap-2 overflow-visible rounded-full border px-3 py-1.5 text-[13px] font-semibold text-[#F7F5F2] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/10 sm:px-4.5 sm:py-2 sm:text-[15px]",
                 scrolled
                   ? "bg-[#E86B2C]/15"
                   : "bg-[#181513]/85 shadow-lg shadow-black/25 backdrop-blur-xl"
               )}
             >
               <AnimatedDownloadIcon
-                className="size-5"
+                className="size-4.5 sm:size-5"
                 style={{ color: activeTheme.accent }}
               />
               <span>Download CV</span>
             </button>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setDrawerOpen((prev) => !prev)}
+              aria-label={
+                drawerOpen ? "Close navigation menu" : "Open navigation menu"
+              }
+              aria-expanded={drawerOpen}
+              style={{ color: activeTheme.heading }}
+              className={cn(
+                "flex size-9.5 cursor-pointer items-center justify-center rounded-full border border-white/[0.14] transition-colors hover:border-[#E86B2C]/60 sm:size-10 md:hidden",
+                scrolled
+                  ? "bg-white/[0.06]"
+                  : "bg-[#181513]/85 shadow-lg shadow-black/25 backdrop-blur-xl"
+              )}
+            >
+              <Menu className="size-5" />
+            </motion.button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Slide-Over Drawer */}
-      <div
-        aria-hidden={!drawerOpen}
-        className={cn(
-          "fixed inset-0 z-50 md:hidden",
-          drawerOpen ? "pointer-events-auto" : "pointer-events-none"
-        )}
-      >
-        <div
-          onClick={() => setDrawerOpen(false)}
-          className={cn(
-            "absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity duration-300",
-            drawerOpen ? "opacity-100" : "opacity-0"
-          )}
-        />
-        <aside
-          style={{
-            backgroundColor: activeTheme.surface,
-            borderColor: activeTheme.border,
-          }}
-          className={cn(
-            "absolute top-0 right-0 flex h-full w-[82vw] max-w-xs flex-col justify-between border-l p-6 shadow-2xl transition-transform duration-300 ease-out",
-            drawerOpen ? "translate-x-0" : "translate-x-full"
-          )}
-        >
-          <div className="flex flex-col gap-8">
-            <div className="flex items-center justify-between">
-              <Logo />
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Close navigation menu"
-                style={{
-                  color: activeTheme.heading,
-                  borderColor: activeTheme.border,
-                }}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-full border"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <nav className="flex flex-col gap-2">
-              {navLinks.map((link) => {
-                const isActive = isHome
-                  ? activeSection === link.sectionId
-                  : link.routeHref === pathname;
-                return (
-                  <Link
-                    key={link.sectionId}
-                    href={link.href}
-                    onClick={(e) => {
-                      setDrawerOpen(false);
-                      triggerSectionRevealScroll(e, link.sectionId);
-                    }}
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: activeTheme.accent,
-                            color: activeTheme.accentBtnText,
-                          }
-                        : { color: activeTheme.heading }
-                    }
-                    className="rounded-xl px-4 py-3 text-base font-medium transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="flex flex-col gap-2.5">
-            <a
-              href={DEVELOPER_PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
+      {/* Mobile Top-Right -> Down-Left Radial Wave Reveal Menu (symmetric open & close!) */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="fixed inset-0 z-[80] md:hidden">
+            {/* Soft dimmed backdrop */}
+            <motion.div
+              key="mobile-menu-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
               onClick={() => setDrawerOpen(false)}
-              style={{
-                borderColor: activeTheme.border,
-                color: activeTheme.heading,
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-full border py-3 text-sm font-medium"
-            >
-              <motion.span
-                animate={{
-                  y: [0, -2.5, 1.5, 0],
-                  scale: [0.9, 1.22, 0.94, 0.9],
-                  rotate: [0, -9, 7, 0],
-                }}
-                transition={{
-                  duration: 2.7,
-                  repeat: Infinity,
-                  ease: [0.45, 0.05, 0.55, 0.95],
-                }}
-                className="inline-flex items-center justify-center"
-              >
-                <GitHubMark
-                  className="size-4"
-                  style={{ color: activeTheme.accent }}
-                />
-              </motion.span>
-              <span>GitHub</span>
-            </a>
+              className="absolute inset-0 bg-black/70 backdrop-blur-md"
+            />
 
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                handleDownloadCv();
+            {/* Full-viewport diagonal radial reveal panel expanding from top-right menu button -> down-left and folding back cleanly */}
+            <motion.aside
+              key="mobile-menu-panel"
+              initial={{
+                clipPath: "circle(0% at calc(100% - 34px) 34px)",
+                opacity: 0.9,
+              }}
+              animate={{
+                clipPath: "circle(155% at calc(100% - 34px) 34px)",
+                opacity: 1,
+              }}
+              exit={{
+                clipPath: "circle(0% at calc(100% - 34px) 34px)",
+                opacity: 0.85,
+              }}
+              transition={{
+                duration: 0.62,
+                ease: [0.76, 0, 0.24, 1],
               }}
               style={{
-                backgroundColor: activeTheme.accent,
-                color: activeTheme.accentBtnText,
+                backgroundColor: "#12100F",
               }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold"
+              className="relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] shadow-2xl will-change-[clip-path]"
             >
-              <AnimatedDownloadIcon className="size-4" />
-              <span>Download CV</span>
-            </button>
+              {/* Warm ember diagonal sweep glow from top-right to down-left */}
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0, x: 90, y: -90, scale: 0.7 }}
+                animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 90, y: -90, scale: 0.7 }}
+                transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  background:
+                    "radial-gradient(circle at 88% 10%, rgba(232,107,44,0.32) 0%, rgba(232,107,44,0.08) 42%, transparent 70%), radial-gradient(circle at 12% 88%, rgba(232,107,44,0.18) 0%, transparent 58%)",
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+
+              {/* Top bar inside revealed menu */}
+              <div className="relative z-10 flex items-center justify-between">
+                <motion.div
+                  initial={{ opacity: 0, x: -24, y: -12 }}
+                  animate={{ opacity: 1, x: 0, y: 0 }}
+                  exit={{ opacity: 0, x: -20, y: -12 }}
+                  transition={{ duration: 0.4, delay: 0.12 }}
+                >
+                  <Logo />
+                </motion.div>
+
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  whileTap={{ scale: 0.88 }}
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close navigation menu"
+                  style={{
+                    backgroundColor: activeTheme.accent,
+                    color: activeTheme.accentBtnText,
+                  }}
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-full shadow-lg"
+                >
+                  <X className="size-5" />
+                </motion.button>
+              </div>
+
+              {/* Center Links: Kinetic top-right -> down-left wave + sweet up & down bounce */}
+              <nav className="relative z-10 flex flex-col gap-3 py-6">
+                {navLinks.map((link, idx) => {
+                  const isActive = isHome
+                    ? activeSection === link.sectionId
+                    : link.routeHref === pathname;
+                  return (
+                    <motion.div
+                      key={link.sectionId}
+                      initial={{ opacity: 0, x: 54, y: -32 }}
+                      animate={{
+                        opacity: 1,
+                        x: 0,
+                        y: [12, -5, 0],
+                      }}
+                      exit={{
+                        opacity: 0,
+                        x: 42,
+                        y: -26,
+                        transition: {
+                          duration: 0.28,
+                          delay: (navLinks.length - 1 - idx) * 0.04,
+                          ease: [0.76, 0, 0.24, 1],
+                        },
+                      }}
+                      transition={{
+                        duration: 0.52,
+                        delay: 0.14 + idx * 0.07,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      <Link
+                        href={link.href}
+                        onClick={(e) => {
+                          setDrawerOpen(false);
+                          triggerSectionRevealScroll(e, link.sectionId);
+                        }}
+                        style={
+                          isActive
+                            ? {
+                                backgroundColor: activeTheme.accent,
+                                color: activeTheme.accentBtnText,
+                              }
+                            : { color: activeTheme.heading }
+                        }
+                        className={cn(
+                          "flex items-center justify-between rounded-2xl px-5 py-4 text-3xl font-semibold tracking-[-0.03em] transition-colors",
+                          !isActive && "hover:bg-white/[0.06]"
+                        )}
+                      >
+                        <span>{link.label}</span>
+                        {isActive && (
+                          <span className="size-2.5 rounded-full bg-white" />
+                        )}
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </nav>
+
+              {/* Bottom Actions: Rise smoothly up & fold back down cleanly on close */}
+              <motion.div
+                initial={{ opacity: 0, y: 34 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 24, transition: { duration: 0.24 } }}
+                transition={{
+                  duration: 0.45,
+                  delay: 0.28,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="relative z-10 flex flex-col gap-3"
+              >
+                <a
+                  href={DEVELOPER_PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setDrawerOpen(false)}
+                  style={{
+                    borderColor: activeTheme.border,
+                    color: activeTheme.heading,
+                  }}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-full border bg-white/[0.04] py-3.5 text-base font-medium"
+                >
+                  <motion.span
+                    animate={{
+                      y: [0, -2.5, 1.5, 0],
+                      scale: [0.9, 1.22, 0.94, 0.9],
+                      rotate: [0, -9, 7, 0],
+                    }}
+                    transition={{
+                      duration: 2.7,
+                      repeat: Infinity,
+                      ease: [0.45, 0.05, 0.55, 0.95],
+                    }}
+                    className="inline-flex items-center justify-center"
+                  >
+                    <GitHubMark
+                      className="size-4.5"
+                      style={{ color: activeTheme.accent }}
+                    />
+                  </motion.span>
+                  <span>GitHub</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    handleDownloadCv();
+                  }}
+                  style={{
+                    backgroundColor: activeTheme.accent,
+                    color: activeTheme.accentBtnText,
+                  }}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2.5 overflow-visible rounded-full py-3.5 text-base font-semibold"
+                >
+                  <AnimatedDownloadIcon className="size-5" />
+                  <span>Download CV</span>
+                </button>
+              </motion.div>
+            </motion.aside>
           </div>
-        </aside>
-      </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

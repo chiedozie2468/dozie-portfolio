@@ -113,16 +113,15 @@ export function HeroSection({
           }}
           className="relative flex h-full w-full flex-col justify-between overflow-hidden pt-20 sm:pt-24"
         >
-          {/* Ambient background + portrait layer that turns into blur-glass upward on scroll */}
+          {/* Warm studio ambient spotlight + grain */}
           <motion.div
             style={{
               filter: heroFilter,
               y: portraitY,
               opacity: portraitOpacity,
             }}
-            className="pointer-events-none absolute inset-0 will-change-[transform,filter,opacity]"
+            className="pointer-events-none absolute inset-0 z-0 will-change-[transform,filter,opacity]"
           >
-            {/* Warm studio ambient spotlight */}
             <div
               aria-hidden="true"
               style={{
@@ -134,10 +133,75 @@ export function HeroSection({
               aria-hidden="true"
               className="studio-grain absolute inset-0 opacity-45"
             />
+          </motion.div>
 
-            {/* LARGE CENTER PORTRAIT — flush to bottom edge */}
-            <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-center select-none">
-              <div className="relative flex h-[74svh] w-full items-end justify-center sm:h-[82svh] md:h-[87svh] lg:h-[90svh]">
+          {/* EDITORIAL ROLE LAYER (z-[8] — stacks BEHIND the portrait on mobile so "Engineer" tucks cleanly behind your image!) */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-start pr-3 pl-[5px] pt-[calc(22svh-15px)] md:justify-center md:px-8 md:pt-0 md:pb-24">
+            <motion.div
+              style={{ y: sideY, opacity: sideOpacity }}
+              className="flex max-w-[90vw] flex-col items-start gap-2.5 md:max-w-xs md:gap-4 lg:max-w-sm"
+            >
+              <h2
+                style={{ color: activeTheme.heading }}
+                className="text-[clamp(2.35rem,11vw,3.45rem)] leading-[0.94] font-extrabold tracking-[-0.04em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
+              >
+                <span className="block overflow-hidden">
+                  <motion.span
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    transition={{
+                      duration: 0.7,
+                      delay: 0.12,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="block"
+                  >
+                    Full-Stack
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden">
+                  <motion.span
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    transition={{
+                      duration: 0.7,
+                      delay: 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="block"
+                  >
+                    Software Engineer
+                  </motion.span>
+                </span>
+              </h2>
+
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.65,
+                  delay: 0.42,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ color: activeTheme.muted }}
+                className="max-w-[66vw] text-[11px] font-medium tracking-[0.06em] uppercase sm:text-xs md:max-w-none md:text-[13px]"
+              >
+                Next.js · TypeScript · Convex · React Native
+              </motion.p>
+            </motion.div>
+          </div>
+
+          {/* LARGE PORTRAIT (z-10 — sits IN FRONT of "Engineer" on mobile at extreme right edge; centered on desktop) */}
+          <motion.div
+            style={{
+              filter: heroFilter,
+              y: portraitY,
+              opacity: portraitOpacity,
+            }}
+            className="pointer-events-none absolute inset-0 z-10 will-change-[transform,filter,opacity]"
+          >
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-center select-none">
+              <div className="relative flex h-[min(74svh,560px)] w-full translate-x-[34%] items-end justify-center sm:h-[80svh] sm:translate-x-[28%] md:h-[87svh] md:translate-x-0 lg:h-[90svh]">
                 <div
                   aria-hidden="true"
                   style={{
@@ -168,67 +232,13 @@ export function HeroSection({
             className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[30%]"
           />
 
-          {/* Foreground Content: Animated Left Role + Larger Right Pitch/CTA (shifted slightly right & down) */}
-          <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-3 sm:px-8 sm:pb-5">
-            <div className="flex flex-1 flex-col justify-start gap-6 pt-4 md:flex-row md:items-center md:justify-between md:gap-8 md:pb-20">
-              {/* LEFT: Animated Role Headline + Stack Line */}
+          {/* Foreground Content (z-20): Bio + See my works & CV 10px above animated Chiedozie */}
+          <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end pr-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[5px] md:justify-between md:px-8 md:pb-5">
+            <div className="flex flex-1 flex-col justify-end md:flex-row md:items-center md:justify-end md:pb-20">
+              {/* RIGHT (Desktop) / BOTTOM-LEFT 10px ABOVE CHIEDOZIE (All Phones): Bio + See my works & CV */}
               <motion.div
                 style={{ y: sideY, opacity: sideOpacity }}
-                className="flex max-w-xs flex-col items-start gap-4 lg:max-w-sm"
-              >
-                <h2
-                  style={{ color: activeTheme.heading }}
-                  className="text-3xl leading-[1.06] font-medium tracking-[-0.03em] sm:text-4xl lg:text-[2.8rem]"
-                >
-                  <span className="block overflow-hidden">
-                    <motion.span
-                      initial={{ y: "100%", opacity: 0 }}
-                      animate={{ y: "0%", opacity: 1 }}
-                      transition={{
-                        duration: 0.7,
-                        delay: 0.12,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="block"
-                    >
-                      Full-Stack
-                    </motion.span>
-                  </span>
-                  <span className="block overflow-hidden">
-                    <motion.span
-                      initial={{ y: "100%", opacity: 0 }}
-                      animate={{ y: "0%", opacity: 1 }}
-                      transition={{
-                        duration: 0.7,
-                        delay: 0.24,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="block"
-                    >
-                      Software Engineer
-                    </motion.span>
-                  </span>
-                </h2>
-
-                <motion.p
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.65,
-                    delay: 0.42,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  style={{ color: activeTheme.muted }}
-                  className="text-xs font-medium tracking-[0.07em] uppercase sm:text-[13px]"
-                >
-                  Next.js · TypeScript · Convex · React Native
-                </motion.p>
-              </motion.div>
-
-              {/* RIGHT: Enlarged & Animated Senior Pitch + Buttons — nudged right & down */}
-              <motion.div
-                style={{ y: sideY, opacity: sideOpacity }}
-                className="flex max-w-sm flex-col items-start gap-6 md:mt-16 md:max-w-[355px] md:translate-x-4 lg:mt-20 lg:max-w-[400px] lg:translate-x-8"
+                className="mb-[10px] flex max-w-[92vw] flex-col items-start gap-3 sm:max-w-[78vw] sm:gap-4 md:mt-16 md:mb-0 md:max-w-[355px] md:translate-x-4 md:gap-6 lg:mt-20 lg:max-w-[400px] lg:translate-x-8"
               >
                 <motion.p
                   initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
@@ -239,7 +249,7 @@ export function HeroSection({
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   style={{ color: activeTheme.body }}
-                  className="text-base leading-relaxed sm:text-[17px] lg:text-[1.15rem] lg:leading-[1.6]"
+                  className="max-w-[64vw] text-[clamp(12.5px,3.6vw,15.5px)] leading-snug sm:max-w-[60vw] sm:leading-relaxed md:max-w-none md:text-[17px] lg:text-[1.15rem] lg:leading-[1.6]"
                 >
                   {heroIntro}
                 </motion.p>
@@ -252,16 +262,17 @@ export function HeroSection({
                     delay: 0.48,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="flex flex-wrap items-center gap-3.5"
+                  className="flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-3.5"
                 >
                   <LiquidSlideButton
                     type="button"
-                    size="lg"
+                    size="md"
                     label="See my works"
                     onClick={scrollToWork}
                     accentColor={activeTheme.accent}
                     accentTextColor={activeTheme.accentBtnText}
                     shadowGlow={activeTheme.accentGlow}
+                    className="md:h-[48px] md:pr-13 md:text-base"
                   />
 
                   <button
@@ -272,10 +283,10 @@ export function HeroSection({
                       borderColor: activeTheme.border,
                       color: activeTheme.heading,
                     }}
-                    className="inline-flex cursor-pointer items-center gap-2.5 overflow-visible rounded-full border px-6 py-3.5 text-sm font-medium backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 sm:text-base"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-2 overflow-visible rounded-full border px-4 py-2.5 text-xs font-medium backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 sm:gap-2.5 sm:px-6 sm:py-3.5 sm:text-base"
                   >
                     <AnimatedDownloadIcon
-                      className="size-5"
+                      className="size-4.5 sm:size-5"
                       style={{ color: activeTheme.accent }}
                     />
                     <span>CV</span>
@@ -284,26 +295,52 @@ export function HeroSection({
               </motion.div>
             </div>
 
-            {/* GIANT DISPLAY NAME — rises smoothly UPWARD on scroll while Work comes up to cover Hero! */}
+            {/* GIANT ANIMATED DISPLAY NAME — letter-by-letter masked rise + continuous silky live wave */}
             <motion.div
-              initial={{ opacity: 0, y: 36 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.85,
-                delay: 0.18,
-                ease: [0.22, 1, 0.36, 1],
-              }}
               style={{
                 y: titleY,
                 opacity: titleOpacity,
               }}
-              className="pointer-events-none relative z-20 mt-auto pt-44 will-change-transform select-none sm:pt-52 md:pt-0"
+              className="pointer-events-none relative z-20 pt-0 will-change-transform select-none"
             >
               <h1
+                aria-label={displayName}
                 style={{ color: activeTheme.heading }}
-                className="w-full text-center font-sans text-[clamp(3.6rem,15.8vw,13.8rem)] leading-[0.84] font-bold tracking-[-0.055em]"
+                className="flex w-full items-baseline justify-center overflow-hidden font-sans text-[clamp(3.6rem,15.8vw,13.8rem)] leading-[0.86] font-bold tracking-[-0.055em]"
               >
-                {displayName}
+                {Array.from(displayName).map((char, idx) => (
+                  <motion.span
+                    key={`${char}-${idx}`}
+                    initial={{ y: "110%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    transition={{
+                      duration: 0.78,
+                      delay: 0.14 + idx * 0.055,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="inline-block"
+                  >
+                    <motion.span
+                      animate={{
+                        y: [0, -7, 0],
+                        color: [
+                          activeTheme.heading,
+                          idx % 3 === 0 ? "#FFD7C2" : activeTheme.heading,
+                          activeTheme.heading,
+                        ],
+                      }}
+                      transition={{
+                        duration: 3.4,
+                        repeat: Infinity,
+                        delay: 1.0 + idx * 0.14,
+                        ease: "easeInOut",
+                      }}
+                      className="inline-block will-change-transform"
+                    >
+                      {char}
+                    </motion.span>
+                  </motion.span>
+                ))}
               </h1>
             </motion.div>
           </div>
