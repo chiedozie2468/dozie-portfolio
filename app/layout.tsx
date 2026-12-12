@@ -257,6 +257,16 @@ export const metadata: Metadata = {
     "Workason",
     "BloomieSleekStyle",
   ],
+  icons: {
+    icon: [
+      { url: "/icon-192.png?v=3", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico?v=3", sizes: "any" },
+    ],
+    shortcut: [{ url: "/favicon.ico?v=3" }],
+    apple: [
+      { url: "/apple-touch-icon.png?v=3", sizes: "180x180", type: "image/png" },
+    ],
+  },
   alternates: {
     canonical: "/",
   },
