@@ -167,13 +167,21 @@ export function HeroSection({
             className="pointer-events-none absolute inset-0 z-15 bg-[#0D0B0A]/80 backdrop-blur-md"
           />
 
-          {/* Subtle bottom scrim so giant white display name pops cleanly */}
+          {/* Bottom-to-top dark fading scrim behind giant Chiedozie display name (richer cinematic fade on big screens) */}
           <div
             aria-hidden="true"
             style={{
-              background: `linear-gradient(to top, ${activeTheme.bg} 0%, transparent 28%)`,
+              background: `linear-gradient(to top, ${activeTheme.bg} 0%, transparent 32%)`,
             }}
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[30%]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[30%] md:hidden"
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                "linear-gradient(to top, #0D0B0A 0%, rgba(13, 11, 10, 0.94) 24%, rgba(13, 11, 10, 0.68) 52%, rgba(13, 11, 10, 0.24) 78%, transparent 100%)",
+            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-15 hidden h-[44%] md:block"
           />
 
           {/* Foreground Content (no z-index on wrapper so Role stays z-[8] behind mobile portrait while Bio/CTAs/Name stay z-20 in front!) */}
