@@ -281,14 +281,14 @@ export function ContactSection() {
               <div className="min-w-0">
                 <span
                   style={{ color: activeTheme.muted }}
-                  className="block font-mono text-[11px] uppercase"
+                  className="block font-mono text-[13px] uppercase"
                 >
                   Email
                 </span>
                 <a
                   href={`mailto:${displayEmail}`}
                   style={{ color: activeTheme.heading }}
-                  className="mt-0.5 block truncate text-sm font-medium hover:underline sm:text-base"
+                  className="mt-0.5 block truncate text-[17px] font-medium hover:underline sm:text-[19px]"
                 >
                   {displayEmail}
                 </a>
@@ -331,13 +331,13 @@ export function ContactSection() {
               <div>
                 <span
                   style={{ color: activeTheme.muted }}
-                  className="block font-mono text-[11px] uppercase"
+                  className="block font-mono text-[13px] uppercase"
                 >
                   WhatsApp
                 </span>
                 <span
                   style={{ color: activeTheme.heading }}
-                  className="mt-0.5 block text-sm font-medium sm:text-base"
+                  className="mt-0.5 block text-[17px] font-medium sm:text-[19px]"
                 >
                   {DEVELOPER_PROFILE.whatsapp}
                 </span>
@@ -357,13 +357,13 @@ export function ContactSection() {
               <div>
                 <span
                   style={{ color: activeTheme.muted }}
-                  className="block font-mono text-[11px] uppercase"
+                  className="block font-mono text-[13px] uppercase"
                 >
                   Phone
                 </span>
                 <span
                   style={{ color: activeTheme.heading }}
-                  className="mt-0.5 block text-sm font-medium sm:text-base"
+                  className="mt-0.5 block text-[17px] font-medium sm:text-[19px]"
                 >
                   {displayPhone}
                 </span>
@@ -378,13 +378,13 @@ export function ContactSection() {
             <div style={{ borderColor: activeTheme.border }} className="py-4">
               <span
                 style={{ color: activeTheme.muted }}
-                className="block font-mono text-[11px] uppercase"
+                className="block font-mono text-[13px] uppercase"
               >
                 Location
               </span>
               <span
                 style={{ color: activeTheme.body }}
-                className="mt-0.5 block text-sm sm:text-base"
+                className="mt-0.5 block text-[17px] sm:text-[19px]"
               >
                 {displayAddress}
               </span>
@@ -417,7 +417,7 @@ export function ContactSection() {
                 <label
                   htmlFor="contact-first-name"
                   style={{ color: activeTheme.muted }}
-                  className="font-mono text-xs tracking-wider uppercase"
+                  className="font-mono text-[14px] tracking-wider uppercase"
                 >
                   First Name
                 </label>
@@ -434,7 +434,7 @@ export function ContactSection() {
                     borderColor: activeTheme.border,
                     color: activeTheme.heading,
                   }}
-                  className="w-full border-b bg-transparent pb-3 text-base placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
+                  className="w-full border-b bg-transparent pb-3 text-[18px] placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
                 />
               </div>
 
@@ -442,7 +442,7 @@ export function ContactSection() {
                 <label
                   htmlFor="contact-last-name"
                   style={{ color: activeTheme.muted }}
-                  className="font-mono text-xs tracking-wider uppercase"
+                  className="font-mono text-[14px] tracking-wider uppercase"
                 >
                   Last Name
                 </label>
@@ -458,7 +458,7 @@ export function ContactSection() {
                     borderColor: activeTheme.border,
                     color: activeTheme.heading,
                   }}
-                  className="w-full border-b bg-transparent pb-3 text-base placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
+                  className="w-full border-b bg-transparent pb-3 text-[18px] placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
                 />
               </div>
             </div>
@@ -467,7 +467,7 @@ export function ContactSection() {
               <label
                 htmlFor="contact-email"
                 style={{ color: activeTheme.muted }}
-                className="font-mono text-xs tracking-wider uppercase"
+                className="font-mono text-[14px] tracking-wider uppercase"
               >
                 Email Address
               </label>
@@ -484,7 +484,7 @@ export function ContactSection() {
                   borderColor: activeTheme.border,
                   color: activeTheme.heading,
                 }}
-                className="w-full border-b bg-transparent pb-3 text-base placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
+                className="w-full border-b bg-transparent pb-3 text-[18px] placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
               />
             </div>
 
@@ -492,7 +492,7 @@ export function ContactSection() {
               <label
                 htmlFor="contact-message"
                 style={{ color: activeTheme.muted }}
-                className="font-mono text-xs tracking-wider uppercase"
+                className="font-mono text-[14px] tracking-wider uppercase"
               >
                 Role or Project Details
               </label>
@@ -509,7 +509,7 @@ export function ContactSection() {
                   borderColor: activeTheme.border,
                   color: activeTheme.heading,
                 }}
-                className="w-full resize-none border-b bg-transparent pb-3 text-base placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
+                className="w-full resize-none border-b bg-transparent pb-3 text-[18px] placeholder:text-white/35 outline-none transition-colors focus:border-[#E86B2C]"
               />
             </div>
 

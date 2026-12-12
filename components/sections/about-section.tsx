@@ -104,24 +104,25 @@ export function AboutSection() {
           allClosed ? "lg:items-stretch" : "lg:items-start"
         )}
       >
-        {/* LEFT COLUMN: Portrait + full intro copy + Get in touch & CV all fit cleanly in one screen */}
-        <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+        {/* LEFT COLUMN: Mobile big portrait with 30% frosted blur-glass overlay & centered buttons; desktop clean split */}
+        <div className="flex flex-col justify-between gap-0 lg:col-span-5 lg:gap-4">
           <motion.div
             initial={{ opacity: 0, x: -72, scale: 0.96 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex w-full items-start justify-center overflow-hidden"
+            className="relative flex w-full items-start justify-center overflow-hidden rounded-2xl lg:rounded-none"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/me/about-portrait.png"
               alt="Chiedozie Onyekwelu"
-              className="h-auto max-h-[340px] w-full object-contain object-top drop-shadow-[0_24px_40px_rgba(0,0,0,0.48)] sm:max-h-[380px] lg:max-h-[min(365px,46svh)] xl:max-h-[min(420px,50svh)]"
+              className="h-[58svh] min-h-[390px] max-h-[520px] w-full object-cover object-top drop-shadow-[0_24px_40px_rgba(0,0,0,0.48)] lg:h-auto lg:min-h-0 lg:max-h-[min(365px,46svh)] lg:object-contain xl:max-h-[min(420px,50svh)]"
             />
           </motion.div>
 
-          <div className="flex flex-col gap-3.5">
+          {/* Mobile-only 30% overlapping frosted blur-glass panel; desktop clean transparent stack */}
+          <div className="relative z-10 -mt-[17.5svh] flex flex-col gap-5 rounded-2xl border border-white/[0.1] bg-[#12100E]/60 px-5 py-6 text-center shadow-[0_-14px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:mt-0 lg:gap-3.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:text-left lg:shadow-none lg:backdrop-blur-none">
             <motion.div
               initial={{ opacity: 0, x: -32 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -135,13 +136,13 @@ export function AboutSection() {
             >
               <p
                 style={{ color: activeTheme.heading }}
-                className="text-base leading-snug font-medium tracking-[-0.02em] sm:text-lg lg:text-[1.15rem]"
+                className="text-2xl leading-[1.16] font-semibold tracking-[-0.025em] sm:text-3xl lg:text-[1.15rem] lg:leading-snug lg:font-medium lg:tracking-[-0.02em]"
               >
                 Building thoughtful, dependable software from schema to interface.
               </p>
               <p
                 style={{ color: activeTheme.body }}
-                className="text-xs leading-relaxed sm:text-sm lg:text-[15px]"
+                className="hidden text-xs leading-relaxed sm:text-sm lg:block lg:text-[15px]"
               >
                 Select any topic on the right to explore my background, education,
                 and experience.
@@ -157,7 +158,7 @@ export function AboutSection() {
                 delay: 0.24,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="flex flex-wrap items-center gap-3"
+              className="flex flex-wrap items-center justify-center gap-3 lg:justify-start"
             >
               <button
                 type="button"
@@ -166,7 +167,7 @@ export function AboutSection() {
                   borderColor: "rgba(245, 243, 239, 0.25)",
                   color: activeTheme.heading,
                 }}
-                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-lg border px-4 py-2 text-xs font-medium transition-colors duration-200 hover:border-[#E86B2C] hover:bg-white/[0.04] sm:text-sm"
+                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors duration-200 hover:border-[#E86B2C] hover:bg-white/[0.04] lg:px-4 lg:py-2"
               >
                 <span>Get in touch</span>
                 <ArrowRight className="animate-icon-nudge size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -179,7 +180,7 @@ export function AboutSection() {
                   borderColor: activeTheme.border,
                   color: activeTheme.body,
                 }}
-                className="inline-flex cursor-pointer items-center gap-2.5 overflow-visible rounded-lg border px-4 py-2 text-xs font-medium transition-colors duration-200 hover:text-white sm:text-sm"
+                className="inline-flex cursor-pointer items-center gap-2.5 overflow-visible rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors duration-200 hover:text-white lg:px-4 lg:py-2"
               >
                 <AnimatedDownloadIcon
                   className="size-5"
