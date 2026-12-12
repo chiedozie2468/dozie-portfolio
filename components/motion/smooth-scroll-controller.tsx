@@ -83,6 +83,8 @@ export function SmoothScrollController() {
     };
 
     const onWheel = (e: WheelEvent) => {
+      // Never throttle scrolling on small screens (< 768px) — keep mobile scrolling fast & native
+      if (window.innerWidth < 768) return;
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (isInsideScrollableChild(e.target, e.deltaY)) return;
 

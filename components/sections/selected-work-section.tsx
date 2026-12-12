@@ -367,15 +367,24 @@ function OpenScrollBookDeck({
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [stageHeight, setStageHeight] = useState(720);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [activeBeatIdx, setActiveBeatIdx] = useState(openStartIndex);
+
+  useEffect(() => {
+    const check = () => setIsSmallScreen(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   const visibleCount = Math.max(1, projects.length - openStartIndex);
   const totalUnits = Math.max(
     LAST_CARD_WEIGHT,
     (visibleCount - 1) * 1 + LAST_CARD_WEIGHT
   );
-  // Generous silky scroll runway (~135svh per project: reveal full details, then cover smoothly)
-  const runwayHeightVh = Math.round(100 + totalUnits * 135);
+  // Snappier runway on phones (~78svh/project) vs generous cinematic runway on desktop (~135svh/project)
+  const perProjectVh = isSmallScreen ? 78 : 135;
+  const runwayHeightVh = Math.round(100 + totalUnits * perProjectVh);
 
   const { scrollYProgress } = useScroll({
     target: runwayRef,
@@ -383,9 +392,9 @@ function OpenScrollBookDeck({
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 82,
+    stiffness: isSmallScreen ? 170 : 82,
     damping: 26,
-    mass: 0.55,
+    mass: isSmallScreen ? 0.28 : 0.55,
   });
 
   useMotionValueEvent(smoothProgress, "change", (val) => {

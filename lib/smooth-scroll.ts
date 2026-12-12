@@ -22,6 +22,10 @@ export function smoothScrollToY(targetY: number, durationMs = 1050) {
 
   cancelProgrammaticSmoothScroll();
 
+  // Snappy, responsive scroll duration on small screens (< 768px)
+  const effectiveDuration =
+    window.innerWidth < 768 ? Math.min(durationMs, 480) : durationMs;
+
   const maxScroll = Math.max(
     0,
     document.documentElement.scrollHeight - window.innerHeight
@@ -36,7 +40,7 @@ export function smoothScrollToY(targetY: number, durationMs = 1050) {
 
   const tick = (now: number) => {
     const elapsed = now - startTime;
-    const progress = Math.min(1, elapsed / durationMs);
+    const progress = Math.min(1, elapsed / effectiveDuration);
     const eased = easeInOutCubic(progress);
     const nextY = startY + distance * eased;
 
