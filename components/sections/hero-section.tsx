@@ -186,34 +186,61 @@ export function HeroSection({
               >
                 <h2
                   style={{ color: activeTheme.heading }}
-                  className="text-[clamp(2rem,8.2vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.035em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
+                  className="text-[clamp(2rem,8.2vw,3rem)] leading-[1.04] font-extrabold tracking-[-0.035em] md:text-4xl md:leading-[1.08] md:font-medium lg:text-[2.8rem]"
                 >
-                  <span className="block overflow-hidden whitespace-nowrap">
+                  <span className="block overflow-hidden py-0.5 whitespace-nowrap">
                     <motion.span
-                      initial={{ y: "100%", opacity: 0 }}
+                      initial={{ y: "110%", opacity: 0 }}
                       animate={{ y: "0%", opacity: 1 }}
                       transition={{
-                        duration: 0.7,
+                        duration: 0.75,
                         delay: 0.12,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className="block whitespace-nowrap"
                     >
-                      Full-Stack
+                      <motion.span
+                        animate={{
+                          y: [0, -3.5, 0],
+                          x: [0, 3, 0],
+                        }}
+                        transition={{
+                          duration: 3.8,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }}
+                        className="hero-role-shimmer inline-block whitespace-nowrap will-change-transform"
+                      >
+                        Full-Stack
+                      </motion.span>
                     </motion.span>
                   </span>
-                  <span className="block overflow-hidden whitespace-nowrap">
+                  <span className="block overflow-hidden py-0.5 whitespace-nowrap">
                     <motion.span
-                      initial={{ y: "100%", opacity: 0 }}
+                      initial={{ y: "110%", opacity: 0 }}
                       animate={{ y: "0%", opacity: 1 }}
                       transition={{
-                        duration: 0.7,
+                        duration: 0.75,
                         delay: 0.24,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className="block whitespace-nowrap"
                     >
-                      Software Engineer
+                      <motion.span
+                        animate={{
+                          y: [0, 3, 0],
+                          x: [0, -3, 0],
+                        }}
+                        transition={{
+                          duration: 3.8,
+                          repeat: Infinity,
+                          delay: 0.45,
+                          ease: "easeInOut",
+                        }}
+                        className="hero-role-shimmer hero-role-shimmer-delayed inline-block whitespace-nowrap will-change-transform"
+                      >
+                        Software Engineer
+                      </motion.span>
                     </motion.span>
                   </span>
                 </h2>
