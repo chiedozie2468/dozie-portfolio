@@ -135,64 +135,6 @@ export function HeroSection({
             />
           </motion.div>
 
-          {/* EDITORIAL ROLE LAYER:
-              - On small screens (< md): sits cleanly at calc(16svh + 10px) at z-[8] so ONLY the trailing right letters of single-line "Software Engineer" tuck behind your portrait (z-10)
-              - On desktop (md+): original clean design at z-20 on the left */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-[8] mx-auto flex h-full w-full max-w-7xl flex-col justify-start pr-3 pt-[calc(16svh+10px)] pl-[5px] sm:pt-[calc(18svh+10px)] md:z-20 md:justify-center md:px-8 md:pt-4 md:pb-20">
-            <motion.div
-              style={{ y: sideY, opacity: sideOpacity }}
-              className="flex flex-col items-start gap-3 md:max-w-xs md:gap-4 lg:max-w-sm"
-            >
-              <h2
-                style={{ color: activeTheme.heading }}
-                className="text-[clamp(2rem,8.2vw,3rem)] leading-[1.04] font-extrabold tracking-[-0.035em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
-              >
-                <span className="block overflow-hidden whitespace-nowrap">
-                  <motion.span
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    transition={{
-                      duration: 0.7,
-                      delay: 0.12,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="block whitespace-nowrap"
-                  >
-                    Full-Stack
-                  </motion.span>
-                </span>
-                <span className="block overflow-hidden whitespace-nowrap">
-                  <motion.span
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    transition={{
-                      duration: 0.7,
-                      delay: 0.24,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="block whitespace-nowrap"
-                  >
-                    Software Engineer
-                  </motion.span>
-                </span>
-              </h2>
-
-              <motion.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.65,
-                  delay: 0.42,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                style={{ color: activeTheme.muted }}
-                className="max-w-[64vw] text-[11px] font-medium tracking-[0.06em] uppercase sm:text-xs md:max-w-none md:text-[13px]"
-              >
-                Next.js · TypeScript · Convex · React Native
-              </motion.p>
-            </motion.div>
-          </div>
-
           {/* LARGE PORTRAIT (z-10 — extreme right edge on mobile overlapping only the right end of "Software Engineer"; centered on desktop) */}
           <motion.div
             style={{
@@ -234,13 +176,67 @@ export function HeroSection({
             className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[30%]"
           />
 
-          {/* Foreground Content (z-20): Bio + See my works & CV 10px above animated Chiedozie */}
-          <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end pr-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[5px] md:justify-between md:px-8 md:pb-5">
-            <div className="flex flex-1 flex-col justify-end md:flex-row md:items-center md:justify-end md:pb-20">
-              {/* RIGHT (Desktop) / LOWER-LEFT WITH GENEROUS BREATHING ROOM (All Phones): Bio + See my works & CV */}
+          {/* Foreground Content (no z-index on wrapper so Role stays z-[8] behind mobile portrait while Bio/CTAs/Name stay z-20 in front!) */}
+          <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end pr-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[5px] md:justify-between md:px-8 md:pb-5">
+            <div className="flex flex-1 flex-col justify-end md:flex-row md:items-center md:justify-between md:gap-8 md:pb-20">
+              {/* LEFT: Role Headline + Stack Line — EXACTLY 10px above "Hi, I'm Chiedozie..." on mobile (behind portrait at z-[8]); original desktop left at md:z-20 */}
               <motion.div
                 style={{ y: sideY, opacity: sideOpacity }}
-                className="mb-6 flex max-w-[92vw] flex-col items-start gap-6 sm:mb-7 sm:max-w-[78vw] sm:gap-7 md:mt-16 md:mb-0 md:max-w-[355px] md:translate-x-4 md:gap-6 lg:mt-20 lg:max-w-[400px] lg:translate-x-8"
+                className="pointer-events-none relative z-[8] mb-[10px] flex flex-col items-start gap-2.5 md:z-20 md:mb-0 md:max-w-xs md:gap-4 lg:max-w-sm"
+              >
+                <h2
+                  style={{ color: activeTheme.heading }}
+                  className="text-[clamp(2rem,8.2vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.035em] md:text-4xl md:leading-[1.06] md:font-medium lg:text-[2.8rem]"
+                >
+                  <span className="block overflow-hidden whitespace-nowrap">
+                    <motion.span
+                      initial={{ y: "100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={{
+                        duration: 0.7,
+                        delay: 0.12,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="block whitespace-nowrap"
+                    >
+                      Full-Stack
+                    </motion.span>
+                  </span>
+                  <span className="block overflow-hidden whitespace-nowrap">
+                    <motion.span
+                      initial={{ y: "100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={{
+                        duration: 0.7,
+                        delay: 0.24,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="block whitespace-nowrap"
+                    >
+                      Software Engineer
+                    </motion.span>
+                  </span>
+                </h2>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.42,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ color: activeTheme.muted }}
+                  className="max-w-[64vw] text-[11px] font-medium tracking-[0.06em] uppercase sm:text-xs md:max-w-none md:text-[13px]"
+                >
+                  Next.js · TypeScript · Convex · React Native
+                </motion.p>
+              </motion.div>
+
+              {/* RIGHT (Desktop) / LOWER-LEFT (All Phones): Bio + See my works & CV */}
+              <motion.div
+                style={{ y: sideY, opacity: sideOpacity }}
+                className="relative z-20 mb-6 flex max-w-[92vw] flex-col items-start gap-6 sm:mb-7 sm:max-w-[78vw] sm:gap-7 md:mt-16 md:mb-0 md:max-w-[355px] md:translate-x-4 md:gap-6 lg:mt-20 lg:max-w-[400px] lg:translate-x-8"
               >
                 <motion.p
                   initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
